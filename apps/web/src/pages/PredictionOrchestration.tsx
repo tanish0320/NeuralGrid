@@ -2,24 +2,14 @@ import React, { useState, useEffect } from 'react';
 import {
   AlertTriangle,
   Brain,
-  CheckCircle2,
   ChevronRight,
-  Clock,
-  Compass,
-  Cpu,
-  Globe,
-  Layers,
   MapPin,
   Play,
-  Radio,
   RefreshCw,
-  RotateCcw,
   ShieldAlert,
   Sliders,
-  Sparkles,
-  TrendingUp,
   Users,
-  XCircle,
+  X,
   Zap,
 } from 'lucide-react';
 import { Badge } from '../components/common/Badge';
@@ -49,7 +39,6 @@ export const PredictionOrchestration: React.FC<PredictionOrchestrationProps> = (
   onSelectCell,
   onRefreshSimulation,
   onRefreshPlans,
-  onSelectScreen,
 }) => {
   const [predictions, setPredictions] = useState<PredictionsResponse | null>(null);
   const [plans, setPlans] = useState<PlanRecord[]>([]);
@@ -121,9 +110,9 @@ export const PredictionOrchestration: React.FC<PredictionOrchestrationProps> = (
 
   useEffect(() => {
     loadData();
-    // Auto-fetch real-time event surge state on initial load (read-only so state_version isn't bumped)
     if (!realtimeData && simState?.simulation_id) {
-      api.realtimeScan('Bengaluru', false, simState.simulation_id)
+      api
+        .realtimeScan('Bengaluru', false, simState.simulation_id)
         .then((res) => {
           setRealtimeData(res);
           if (res.surge_tower && !selectedCellId) {
@@ -180,7 +169,7 @@ export const PredictionOrchestration: React.FC<PredictionOrchestrationProps> = (
         selectedPlan.version ?? 1
       );
       setSelectedPlan(approved);
-      setNotice(`Plan ${approved.plan_id.substring(0, 8)} (v${approved.version ?? 1}) APPROVED by operator.`);
+      setNotice(`Plan ${approved.plan_id.substring(0, 8)} (v${approved.version ?? 1}) approved by operator.`);
       await loadData();
       onRefreshPlans?.();
     } catch (err: any) {
@@ -197,7 +186,7 @@ export const PredictionOrchestration: React.FC<PredictionOrchestrationProps> = (
     try {
       const rejected = await api.rejectPlan(selectedPlan.plan_id, 'Unacceptable latency tradeoffs');
       setSelectedPlan(rejected);
-      setNotice(`Plan ${rejected.plan_id.substring(0, 8)} REJECTED.`);
+      setNotice(`Plan ${rejected.plan_id.substring(0, 8)} rejected.`);
       await loadData();
       onRefreshPlans?.();
     } catch (err: any) {
@@ -214,7 +203,9 @@ export const PredictionOrchestration: React.FC<PredictionOrchestrationProps> = (
     try {
       const result = await api.executePlan(selectedPlan.plan_id, simState.state_version);
       setSelectedPlan(result.plan);
-      setNotice(`Plan ${result.plan.plan_id.substring(0, 8)} EXECUTED in simulation (state v${result.new_simulation_state_version}).`);
+      setNotice(
+        `Plan ${result.plan.plan_id.substring(0, 8)} executed in simulation (state v${result.new_simulation_state_version}).`
+      );
       await onRefreshSimulation();
       await loadData();
       onRefreshPlans?.();
@@ -237,40 +228,41 @@ export const PredictionOrchestration: React.FC<PredictionOrchestrationProps> = (
   const isCurrentlySurgeCell = surgeTower && activeCellId === surgeTower.cell_id;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Notice Banner */}
       {notice && (
-        <div className="p-2.5 bg-noc-card border border-noc-border rounded text-xs font-mono text-noc-cyan flex items-center justify-between">
+        <div className="px-4 py-2.5 bg-blue-50/80 border border-blue-200/80 rounded-xl text-xs text-blue-900 flex items-center justify-between gap-3">
           <span>{notice}</span>
-          <button onClick={() => setNotice(null)} className="text-slate-400 hover:text-slate-200">
-            ✕
+          <button
+            onClick={() => setNotice(null)}
+            className="text-blue-600 hover:text-blue-800 p-0.5 rounded"
+            aria-label="Dismiss notice"
+          >
+            <X className="w-3.5 h-3.5" />
           </button>
         </div>
       )}
 
-      {/* Real-Time Crowd Surge Intelligence Spotlight Banner */}
+      {/* Real-Time Crowd Surge Intelligence Spotlight Card */}
       {realtimeData?.justification?.spike_reason && realtimeData?.surge_tower && (
-        <div className="bg-gradient-to-r from-red-950/40 via-noc-surface to-noc-surface border border-red-500/40 rounded-lg p-4 shadow-lg">
-          <div className="flex items-center justify-between pb-2.5 border-b border-noc-border">
+        <div className="bg-white border border-slate-200 border-l-4 border-l-red-500 rounded-xl p-5 shadow-card">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-slate-100">
             <div className="flex items-center gap-2.5">
-              <span className="relative flex h-3 w-3">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
-              </span>
-              <span className="text-xs font-mono font-bold text-red-300 uppercase tracking-wider">
-                LIVE REAL-TIME SURGE INTELLIGENCE · BENGALURU
-              </span>
-              <Badge type="PUBLIC_SOURCE" label="LIVE RSS SCRAPER" />
+              <span className="w-2 h-2 rounded-full bg-red-500" />
+              <h2 className="text-sm font-semibold text-slate-900">
+                Live Surge Intelligence · Bengaluru
+              </h2>
+              <Badge type="PUBLIC_SOURCE" label="Live RSS Scraper" />
             </div>
 
             <div className="flex items-center gap-2">
               {surgeTower && (
                 <button
                   onClick={() => onSelectCell(surgeTower.cell_id)}
-                  className={`px-3 py-1 rounded text-xs font-mono font-bold flex items-center gap-1.5 transition ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors ${
                     activeCellId === surgeTower.cell_id
-                      ? 'bg-red-600 text-white shadow-md'
-                      : 'bg-red-950/80 hover:bg-red-900 border border-red-600/60 text-red-200'
+                      ? 'bg-red-600 text-white shadow-sm'
+                      : 'bg-white hover:bg-red-50 border border-red-200 text-red-600'
                   }`}
                 >
                   <Zap className="w-3.5 h-3.5" />
@@ -281,67 +273,71 @@ export const PredictionOrchestration: React.FC<PredictionOrchestrationProps> = (
               <button
                 onClick={handleRunRealtimeScan}
                 disabled={isScanning}
-                className="px-3 py-1 bg-noc-card hover:bg-slate-800 border border-noc-border rounded text-xs font-mono text-slate-300 flex items-center gap-1.5 disabled:opacity-40"
+                className="px-3 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 flex items-center gap-1.5 transition-colors disabled:opacity-40"
               >
-                <RefreshCw className={`w-3.5 h-3.5 text-noc-cyan ${isScanning ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`w-3.5 h-3.5 text-slate-500 ${isScanning ? 'animate-spin' : ''}`} />
                 <span>{isScanning ? 'Scanning Feeds...' : 'Rescan Live Feeds'}</span>
               </button>
             </div>
           </div>
 
-          <div className="grid grid-cols-12 gap-4 mt-3 text-xs font-mono">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 mt-4 text-xs">
             {/* Event Info */}
-            <div className="col-span-4 space-y-1">
-              <div className="text-slate-400 text-[10px]">PREDICTED SPIKE EVENT:</div>
-              <div className="text-slate-100 font-bold text-sm truncate">
+            <div className="lg:col-span-4 space-y-1.5">
+              <div className="text-[11px] font-medium text-slate-500">Predicted spike event</div>
+              <div className="text-slate-900 font-semibold text-sm truncate">
                 {realtimeData.justification.spike_reason}
               </div>
-              <div className="flex items-center gap-2 text-[11px] text-noc-cyan pt-0.5">
-                <MapPin className="w-3.5 h-3.5 text-red-400" />
-                <span className="font-semibold">{realtimeData.justification.locality}</span>
-                <span className="text-slate-500">·</span>
-                <Users className="w-3.5 h-3.5 text-noc-amber" />
-                <span className="text-slate-300">
-                  ~{(realtimeData.justification.estimated_attendees ?? 0).toLocaleString()} Attendees
+              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 pt-0.5">
+                <span className="inline-flex items-center gap-1 text-blue-600 font-medium">
+                  <MapPin className="w-3.5 h-3.5 text-red-500" />
+                  {realtimeData.justification.locality}
+                </span>
+                <span className="text-slate-300">·</span>
+                <span className="inline-flex items-center gap-1">
+                  <Users className="w-3.5 h-3.5 text-amber-500" />
+                  ~{(realtimeData.justification.estimated_attendees ?? 0).toLocaleString()} attendees
                 </span>
               </div>
-              <div className="text-[10px] text-slate-500 pt-1">
+              <div className="text-[11px] text-slate-400 pt-0.5">
                 Source: {realtimeData.justification.source_citation || 'RSS / EventSense'}
               </div>
             </div>
 
             {/* Overloaded Cell & Surge Uplift */}
-            <div className="col-span-4 bg-noc-bg/80 border border-noc-border/80 rounded p-2.5">
-              <div className="flex items-center justify-between text-[10px] text-slate-400">
-                <span>SURGE EPICENTER TOWER</span>
-                <span className="text-red-400 font-bold">{surgeTower?.cell_id}</span>
+            <div className="lg:col-span-4 bg-slate-50 border border-slate-200/80 rounded-lg p-3.5">
+              <div className="flex items-center justify-between text-[11px] text-slate-500">
+                <span>Surge epicenter tower</span>
+                <span className="text-red-600 font-mono font-semibold">{surgeTower?.cell_id}</span>
               </div>
-              <div className="mt-1 flex items-baseline justify-between">
+              <div className="mt-1.5 flex items-baseline justify-between">
                 <div>
-                  <span className="text-lg font-bold text-red-400">
+                  <span className="text-xl font-semibold font-mono tabular-nums text-red-600">
                     {surgeTower?.overload_pct}%
                   </span>
-                  <span className="text-[10px] text-slate-400 ml-1">Utilisation</span>
+                  <span className="text-[11px] text-slate-500 ml-1">utilization</span>
                 </div>
                 <div className="text-right">
-                  <span className="text-xs font-bold text-noc-amber">
+                  <span className="text-xs font-mono font-semibold tabular-nums text-amber-600">
                     +{surgeTower?.surge_uplift_mbps} Mbps
                   </span>
-                  <div className="text-[9px] text-slate-500">Surge Uplift</div>
+                  <div className="text-[11px] text-slate-400">Surge uplift</div>
                 </div>
               </div>
-              <div className="mt-1.5 pt-1.5 border-t border-noc-border/60 flex items-center justify-between text-[10px]">
-                <span className="text-slate-400">Offload Required:</span>
-                <span className="text-red-300 font-bold">{surgeTower?.deficit_mbps} Mbps</span>
+              <div className="mt-2 pt-2 border-t border-slate-200/80 flex items-center justify-between text-[11px]">
+                <span className="text-slate-500">Offload required</span>
+                <span className="text-red-600 font-mono font-semibold tabular-nums">
+                  {surgeTower?.deficit_mbps} Mbps
+                </span>
               </div>
             </div>
 
             {/* Mitigating Towers Distribution */}
-            <div className="col-span-4 bg-noc-bg/80 border border-noc-border/80 rounded p-2.5">
-              <div className="flex items-center justify-between text-[10px] text-slate-400 mb-1">
-                <span>DONOR MITIGATING TOWERS</span>
-                <span className="text-noc-cyan font-bold">
-                  {(realtimeData.mitigating_towers || []).length} Active
+            <div className="lg:col-span-4 bg-slate-50 border border-slate-200/80 rounded-lg p-3.5">
+              <div className="flex items-center justify-between text-[11px] text-slate-500 mb-2">
+                <span>Donor mitigating towers</span>
+                <span className="text-blue-600 font-medium">
+                  {(realtimeData.mitigating_towers || []).length} active
                 </span>
               </div>
               <div className="space-y-1">
@@ -349,13 +345,13 @@ export const PredictionOrchestration: React.FC<PredictionOrchestrationProps> = (
                   <div
                     key={donor.cell_id}
                     onClick={() => onSelectCell(donor.cell_id)}
-                    className="flex items-center justify-between p-1 rounded hover:bg-slate-800/60 cursor-pointer text-[10px]"
+                    className="flex items-center justify-between px-2 py-1 rounded-md hover:bg-white cursor-pointer text-[11px] transition-colors"
                   >
-                    <span className="text-slate-300 font-semibold">{donor.cell_id}</span>
-                    <span className="text-emerald-400 font-bold">
+                    <span className="text-slate-800 font-mono font-medium">{donor.cell_id}</span>
+                    <span className="text-emerald-600 font-mono font-semibold tabular-nums">
                       +{donor.offload_allocated_mbps} Mbps
                     </span>
-                    <span className="text-slate-500">{donor.util_after_pct}% Util</span>
+                    <span className="text-slate-500 font-mono tabular-nums">{donor.util_after_pct}% util</span>
                   </div>
                 ))}
               </div>
@@ -365,24 +361,27 @@ export const PredictionOrchestration: React.FC<PredictionOrchestrationProps> = (
       )}
 
       {/* Main Grid: Forecasts & Risk Drivers + Optimization & Governance */}
-      <div className="grid grid-cols-12 gap-4">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
         {/* Left Column: Forecast Curves & Why Cell is at Risk */}
-        <div className="col-span-6 space-y-4">
+        <div className="xl:col-span-6 space-y-5">
           {/* Forecast Chart Panel */}
-          <div className="bg-noc-surface border border-noc-border rounded-lg p-4">
-            <div className="flex items-center justify-between pb-3 border-b border-noc-border">
+          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-card">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <Brain className="w-4 h-4 text-purple-400" />
-                <span className="text-xs font-semibold text-slate-200">
-                  Forecast for {activeCellId} {isCurrentlySurgeCell && '(SURGE EPICENTER)'}
-                </span>
+                <Brain className="w-4 h-4 text-violet-600" />
+                <h3 className="text-sm font-semibold text-slate-900">
+                  Forecast for <span className="font-mono">{activeCellId}</span>
+                  {isCurrentlySurgeCell && (
+                    <span className="ml-1.5 text-xs font-medium text-red-600">(Surge Epicenter)</span>
+                  )}
+                </h3>
               </div>
               <div className="flex items-center gap-2">
                 {cells.length > 0 && (
                   <select
                     value={activeCellId}
                     onChange={(e) => onSelectCell(e.target.value)}
-                    className="bg-noc-card border border-noc-border rounded px-2 py-0.5 text-[10px] font-mono text-slate-200"
+                    className="bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                   >
                     {cells.map((c) => (
                       <option key={c.cell_id} value={c.cell_id}>
@@ -391,43 +390,43 @@ export const PredictionOrchestration: React.FC<PredictionOrchestrationProps> = (
                     ))}
                   </select>
                 )}
-                <Badge type="MODEL_PREDICTION" label={predictions?.method || 'XGBOOST V1.0'} />
+                <Badge type="MODEL_PREDICTION" label={predictions?.method || 'XGBoost v1.0'} />
               </div>
             </div>
 
-            {/* Metric Chart Cards */}
-            <div className="mt-3 grid grid-cols-2 gap-3">
+            {/* Metric Cards */}
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               {/* Traffic Mbps */}
-              <div className="bg-noc-card/70 border border-noc-border rounded p-3">
-                <div className="text-[10px] font-mono text-slate-400 flex items-center justify-between">
-                  <span>TRAFFIC PREDICTION</span>
-                  <span className="text-noc-cyan">Mbps</span>
+              <div className="bg-slate-50 border border-slate-200/80 rounded-lg p-3.5">
+                <div className="text-[11px] font-medium text-slate-500 flex items-center justify-between">
+                  <span>Traffic prediction</span>
+                  <span className="font-mono text-slate-400">Mbps</span>
                 </div>
-                <div className="mt-2 space-y-1.5 font-mono text-xs">
+                <div className="mt-2.5 space-y-1.5 text-xs">
                   {trafficForecasts.map((tf) => (
                     <div
                       key={tf.horizon_min}
-                      className="flex items-center justify-between p-1.5 rounded bg-noc-bg/60 border border-noc-border/50"
+                      className="flex items-center justify-between px-2.5 py-2 rounded-lg bg-white border border-slate-200/70"
                     >
-                      <span className="text-slate-400">+{tf.horizon_min}m Horizon:</span>
+                      <span className="text-slate-500 font-mono">+{tf.horizon_min}m horizon</span>
                       <div className="text-right">
                         <span
-                          className={`font-bold ${
-                            (tf.predicted_value ?? 0) >= 400 ? 'text-red-400' : 'text-slate-100'
+                          className={`font-mono font-semibold tabular-nums ${
+                            (tf.predicted_value ?? 0) >= 400 ? 'text-red-600' : 'text-slate-900'
                           }`}
                         >
                           {Number(tf.predicted_value ?? 0).toFixed(1)} Mbps
                         </span>
                         {tf.p10 != null && tf.p90 != null && (
-                          <div className="text-[9px] text-purple-300">
-                            P10: {Number(tf.p10).toFixed(0)} | P90: {Number(tf.p90).toFixed(0)}
+                          <div className="text-[10px] font-mono text-violet-700 tabular-nums">
+                            P10: {Number(tf.p10).toFixed(0)} · P90: {Number(tf.p90).toFixed(0)}
                           </div>
                         )}
                       </div>
                     </div>
                   ))}
                   {trafficForecasts.length === 0 && (
-                    <div className="text-slate-500 text-[11px] py-2">
+                    <div className="text-slate-500 text-xs py-3 text-center">
                       {isLoadingPreds ? 'Generating predictions...' : 'Select a cell or refresh simulation'}
                     </div>
                   )}
@@ -435,36 +434,36 @@ export const PredictionOrchestration: React.FC<PredictionOrchestrationProps> = (
               </div>
 
               {/* Latency ms */}
-              <div className="bg-noc-card/70 border border-noc-border rounded p-3">
-                <div className="text-[10px] font-mono text-slate-400 flex items-center justify-between">
-                  <span>SIMULATED LATENCY</span>
-                  <span className="text-noc-cyan">ms</span>
+              <div className="bg-slate-50 border border-slate-200/80 rounded-lg p-3.5">
+                <div className="text-[11px] font-medium text-slate-500 flex items-center justify-between">
+                  <span>Simulated latency</span>
+                  <span className="font-mono text-slate-400">ms</span>
                 </div>
-                <div className="mt-2 space-y-1.5 font-mono text-xs">
+                <div className="mt-2.5 space-y-1.5 text-xs">
                   {latencyForecasts.map((lf) => (
                     <div
                       key={lf.horizon_min}
-                      className="flex items-center justify-between p-1.5 rounded bg-noc-bg/60 border border-noc-border/50"
+                      className="flex items-center justify-between px-2.5 py-2 rounded-lg bg-white border border-slate-200/70"
                     >
-                      <span className="text-slate-400">+{lf.horizon_min}m Horizon:</span>
+                      <span className="text-slate-500 font-mono">+{lf.horizon_min}m horizon</span>
                       <div className="text-right">
                         <span
-                          className={`font-bold ${
-                            (lf.predicted_value ?? 0) >= 45 ? 'text-red-400' : 'text-slate-100'
+                          className={`font-mono font-semibold tabular-nums ${
+                            (lf.predicted_value ?? 0) >= 45 ? 'text-red-600' : 'text-slate-900'
                           }`}
                         >
                           {Number(lf.predicted_value ?? 0).toFixed(1)} ms
                         </span>
                         {lf.p10 != null && lf.p90 != null && (
-                          <div className="text-[9px] text-purple-300">
-                            P10: {Number(lf.p10).toFixed(0)} | P90: {Number(lf.p90).toFixed(0)}
+                          <div className="text-[10px] font-mono text-violet-700 tabular-nums">
+                            P10: {Number(lf.p10).toFixed(0)} · P90: {Number(lf.p90).toFixed(0)}
                           </div>
                         )}
                       </div>
                     </div>
                   ))}
                   {latencyForecasts.length === 0 && (
-                    <div className="text-slate-500 text-[11px] py-2">
+                    <div className="text-slate-500 text-xs py-3 text-center">
                       {isLoadingPreds ? 'Generating predictions...' : 'Select a cell or refresh simulation'}
                     </div>
                   )}
@@ -472,28 +471,28 @@ export const PredictionOrchestration: React.FC<PredictionOrchestrationProps> = (
               </div>
             </div>
 
-            <div className="mt-3 text-[10px] font-mono text-slate-500 flex items-center justify-between">
-              <span>Model Provenance: {predictions?.data_provenance || 'SYNTHETIC_SIMULATION'}</span>
-              <span>Quantiles: Calibrated P10/P50/P90</span>
+            <div className="mt-3.5 pt-3 border-t border-slate-100 text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-2">
+              <span>Provenance: {predictions?.data_provenance || 'SYNTHETIC_SIMULATION'}</span>
+              <span>Quantiles: Calibrated P10 / P50 / P90</span>
             </div>
           </div>
 
-          {/* "Why this cell is at risk" Explanation Panel */}
-          <div className="bg-noc-surface border border-noc-border rounded-lg p-4">
-            <div className="flex items-center justify-between pb-3 border-b border-noc-border">
+          {/* Risk Attribution Panel */}
+          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-card">
+            <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <AlertTriangle
                   className={`w-4 h-4 ${
                     activeRisk?.risk_band === 'CRITICAL'
-                      ? 'text-red-500'
+                      ? 'text-red-600'
                       : activeRisk?.risk_band === 'HIGH'
-                      ? 'text-noc-amber'
+                      ? 'text-amber-500'
                       : 'text-slate-400'
                   }`}
                 />
-                <span className="text-xs font-semibold text-slate-200">
-                  Risk Attribution for {activeCellId}
-                </span>
+                <h3 className="text-sm font-semibold text-slate-900">
+                  Risk Attribution · <span className="font-mono">{activeCellId}</span>
+                </h3>
               </div>
               <Badge
                 type={activeRisk?.risk_band || (isCurrentlySurgeCell ? 'CRITICAL' : 'LOW')}
@@ -501,13 +500,13 @@ export const PredictionOrchestration: React.FC<PredictionOrchestrationProps> = (
               />
             </div>
 
-            <div className="mt-3 space-y-2 text-xs font-mono">
-              <div className="grid grid-cols-2 gap-2 bg-noc-card/70 p-2.5 rounded border border-noc-border">
+            <div className="mt-4 space-y-3 text-xs">
+              <div className="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-lg border border-slate-200/80">
                 <div>
-                  <span className="text-slate-500 text-[10px]">CURRENT UTIL:</span>
+                  <span className="text-slate-500 text-[11px] block">Current utilization</span>
                   <div
-                    className={`font-bold ${
-                      (activeRisk?.current_utilisation_pct || 0) >= 80 ? 'text-red-400' : 'text-slate-200'
+                    className={`text-base font-mono font-semibold tabular-nums mt-0.5 ${
+                      (activeRisk?.current_utilisation_pct || 0) >= 80 ? 'text-red-600' : 'text-slate-900'
                     }`}
                   >
                     {activeRisk?.current_utilisation_pct?.toFixed(1) ||
@@ -516,56 +515,64 @@ export const PredictionOrchestration: React.FC<PredictionOrchestrationProps> = (
                   </div>
                 </div>
                 <div>
-                  <span className="text-slate-500 text-[10px]">FORECAST PEAK:</span>
-                  <div className="text-red-400 font-bold">
+                  <span className="text-slate-500 text-[11px] block">Forecast peak</span>
+                  <div className="text-base font-mono font-semibold tabular-nums text-red-600 mt-0.5">
                     {activeRisk?.forecast_utilisation_pct?.toFixed(1) ||
-                      (isCurrentlySurgeCell ? (surgeTower ? (surgeTower.overload_pct * 1.15).toFixed(1) : '95.0') : '42.0')}
+                      (isCurrentlySurgeCell
+                        ? surgeTower
+                          ? (surgeTower.overload_pct * 1.15).toFixed(1)
+                          : '95.0'
+                        : '42.0')}
                     %
                   </div>
                 </div>
               </div>
 
-              <div className="text-slate-300 text-xs font-semibold mt-2">Active Risk Drivers:</div>
+              <div className="text-slate-700 text-xs font-semibold">Active Risk Drivers</div>
               {activeRisk?.drivers && activeRisk.drivers.length > 0 ? (
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   {activeRisk.drivers.map((d, i) => (
                     <div
                       key={i}
-                      className="p-2 rounded bg-noc-bg/80 border border-noc-border/60 text-[11px]"
+                      className="p-3 rounded-lg bg-slate-50/70 border border-slate-200/80 text-xs"
                     >
-                      <div className="flex justify-between text-slate-300 font-semibold">
-                        <span>{d.feature}</span>
-                        <span className="text-noc-cyan">
+                      <div className="flex justify-between font-medium text-slate-900">
+                        <span className="font-mono">{d.feature}</span>
+                        <span className="text-blue-600 font-mono tabular-nums">
                           {typeof d.value === 'number' ? d.value.toFixed(1) : d.value}
                         </span>
                       </div>
-                      <div className="text-slate-400 text-[10px] mt-0.5">{d.description}</div>
+                      <div className="text-slate-500 text-[11px] mt-0.5">{d.description}</div>
                     </div>
                   ))}
                 </div>
               ) : isCurrentlySurgeCell && surgeTower ? (
-                <div className="space-y-1.5">
-                  <div className="p-2 rounded bg-red-950/40 border border-red-500/40 text-[11px]">
-                    <div className="flex justify-between text-red-200 font-semibold">
-                      <span>event_demand_surge</span>
-                      <span className="text-red-400">+{surgeTower.surge_uplift_mbps} Mbps</span>
+                <div className="space-y-2">
+                  <div className="p-3 rounded-lg bg-red-50/60 border border-red-200 text-xs">
+                    <div className="flex justify-between text-red-800 font-medium">
+                      <span className="font-mono">event_demand_surge</span>
+                      <span className="text-red-600 font-mono font-semibold tabular-nums">
+                        +{surgeTower.surge_uplift_mbps} Mbps
+                      </span>
                     </div>
-                    <div className="text-slate-400 text-[10px] mt-0.5">
+                    <div className="text-slate-600 text-[11px] mt-0.5">
                       Crowd surge from {realtimeData?.justification?.spike_reason || 'live event'}
                     </div>
                   </div>
-                  <div className="p-2 rounded bg-noc-bg/80 border border-noc-border/60 text-[11px]">
-                    <div className="flex justify-between text-slate-300 font-semibold">
-                      <span>capacity_overload_deficit</span>
-                      <span className="text-noc-amber">+{surgeTower.deficit_mbps} Mbps</span>
+                  <div className="p-3 rounded-lg bg-slate-50/70 border border-slate-200/80 text-xs">
+                    <div className="flex justify-between text-slate-900 font-medium">
+                      <span className="font-mono">capacity_overload_deficit</span>
+                      <span className="text-amber-600 font-mono font-semibold tabular-nums">
+                        +{surgeTower.deficit_mbps} Mbps
+                      </span>
                     </div>
-                    <div className="text-slate-400 text-[10px] mt-0.5">
+                    <div className="text-slate-500 text-[11px] mt-0.5">
                       Cell demand exceeds maximum safe 78% capacity threshold
                     </div>
                   </div>
                 </div>
               ) : (
-                <div className="text-slate-500 text-[11px] p-2 bg-noc-card/40 rounded">
+                <div className="text-slate-500 text-xs p-3 bg-slate-50 rounded-lg border border-slate-200/70">
                   No critical threshold violations detected. Cell is within safe operating margin.
                 </div>
               )}
@@ -574,14 +581,14 @@ export const PredictionOrchestration: React.FC<PredictionOrchestrationProps> = (
         </div>
 
         {/* Right Column: Operator Intent, Generated Plans & Governance Lifecycle */}
-        <div className="col-span-6 space-y-4">
-          <div className="bg-noc-surface border border-noc-border rounded-lg p-4">
-            <div className="flex items-center justify-between pb-3 border-b border-noc-border">
+        <div className="xl:col-span-6 space-y-5">
+          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-card">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <Sliders className="w-4 h-4 text-noc-cyan" />
-                <span className="text-xs font-semibold text-slate-200">
-                  Constrained Optimizer & Governance
-                </span>
+                <Sliders className="w-4 h-4 text-blue-600" />
+                <h3 className="text-sm font-semibold text-slate-900">
+                  Constrained Optimizer &amp; Governance
+                </h3>
               </div>
               <div className="flex items-center gap-2">
                 {plans.length > 0 && (
@@ -591,7 +598,7 @@ export const PredictionOrchestration: React.FC<PredictionOrchestrationProps> = (
                       const found = plans.find((p) => p.plan_id === e.target.value);
                       if (found) setSelectedPlan(found);
                     }}
-                    className="bg-noc-card border border-noc-border rounded px-2 py-1 text-[11px] font-mono text-slate-200"
+                    className="bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                   >
                     {plans.map((p) => (
                       <option key={p.plan_id} value={p.plan_id}>
@@ -603,7 +610,7 @@ export const PredictionOrchestration: React.FC<PredictionOrchestrationProps> = (
                 <button
                   onClick={handleGeneratePlan}
                   disabled={isGeneratingPlan || !simState}
-                  className="px-3 py-1 bg-noc-cyan/20 hover:bg-noc-cyan/30 border border-noc-cyan/60 rounded text-xs font-mono font-medium text-noc-cyan disabled:opacity-40"
+                  className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium shadow-sm transition-colors disabled:opacity-40"
                 >
                   {!simState ? 'Initializing...' : isGeneratingPlan ? 'Optimizing...' : 'Generate New Plan'}
                 </button>
@@ -611,10 +618,10 @@ export const PredictionOrchestration: React.FC<PredictionOrchestrationProps> = (
             </div>
 
             {/* Operator Intent & Hard Constraints */}
-            <div className="mt-3 p-3 bg-noc-card/60 border border-noc-border rounded text-xs font-mono space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-slate-400">OPERATOR INTENT:</span>
-                <span className="text-slate-200 font-semibold truncate max-w-[240px]">
+            <div className="mt-4 p-3.5 bg-slate-50 border border-slate-200/80 rounded-lg text-xs space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-slate-500">Operator intent</span>
+                <span className="text-slate-900 font-medium truncate max-w-[300px]">
                   {(typeof selectedPlan?.intent === 'string'
                     ? selectedPlan.intent
                     : (selectedPlan?.intent as any)?.goal) ||
@@ -623,102 +630,106 @@ export const PredictionOrchestration: React.FC<PredictionOrchestrationProps> = (
                       : 'Mitigate event surge & preserve emergency SLA')}
                 </span>
               </div>
-              <div className="grid grid-cols-3 gap-2 pt-2 border-t border-noc-divider text-[10px]">
+              <div className="grid grid-cols-3 gap-3 pt-2.5 border-t border-slate-200/80 text-[11px]">
                 <div>
-                  <span className="text-slate-500 block">DEST FILL CAP:</span>
-                  <span className="text-emerald-400 font-semibold">&le; 78% Capacity</span>
+                  <span className="text-slate-500 block">Dest. fill cap</span>
+                  <span className="text-emerald-700 font-mono font-semibold">&le; 78% capacity</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block">MAX ACTIONS:</span>
-                  <span className="text-slate-300 font-semibold">8 Actions</span>
+                  <span className="text-slate-500 block">Max actions</span>
+                  <span className="text-slate-900 font-mono font-semibold">8 actions</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block">EXPIRY:</span>
-                  <span className="text-slate-300 font-semibold">600s (10 min)</span>
+                  <span className="text-slate-500 block">Expiry</span>
+                  <span className="text-slate-900 font-mono font-semibold">600s (10 min)</span>
                 </div>
               </div>
             </div>
 
             {/* Proposed Plan Actions Table */}
-            <div className="mt-3">
-              <div className="text-xs font-semibold text-slate-300 mb-2 flex items-center justify-between">
+            <div className="mt-4">
+              <div className="text-xs font-semibold text-slate-900 mb-2.5 flex items-center justify-between">
                 <span>Proposed Action Set ({(selectedPlan?.actions || []).length})</span>
                 <Badge type="SIMULATED_ACTION" label={selectedPlan?.status || 'NO PLAN'} />
               </div>
 
               {selectedPlan && (selectedPlan.actions || []).length > 0 ? (
-                <div className="space-y-2 max-h-[220px] overflow-y-auto">
+                <div className="space-y-2 max-h-[250px] overflow-y-auto pr-0.5">
                   {(selectedPlan.actions || []).map((act) => (
                     <div
                       key={act.action_id}
-                      className="p-2.5 rounded bg-noc-card border border-noc-border text-xs font-mono space-y-1"
+                      className="p-3 rounded-lg bg-slate-50/70 border border-slate-200 text-xs space-y-1.5"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-bold text-noc-cyan text-[11px]">{act.action_type}</span>
-                        <span className="text-emerald-400 font-bold">
-                          +{act.offload_mbps ?? (act as any).amount ?? 65} Mbps Offload
+                        <span className="font-mono font-semibold text-blue-700 text-[11px]">{act.action_type}</span>
+                        <span className="text-emerald-600 font-mono font-semibold tabular-nums">
+                          +{act.offload_mbps ?? (act as any).amount ?? 65} Mbps offload
                         </span>
                       </div>
-                      <div className="flex items-center gap-2 text-[10px] text-slate-400">
-                        <span className="text-red-400 font-semibold">
+                      <div className="flex items-center gap-1.5 text-[11px] font-mono">
+                        <span className="text-red-600 font-medium">
                           Source: {act.source_cell_id || (act as any).source_id || 'CELL-BLR-061'}
                         </span>
-                        <ChevronRight className="w-3 h-3 text-slate-600" />
-                        <span className="text-noc-cyan font-semibold">
-                          Donor Target: {act.target_cell_id || (act as any).target_id || 'CELL-BLR-062'}
+                        <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                        <span className="text-blue-600 font-medium">
+                          Donor: {act.target_cell_id || (act as any).target_id || 'CELL-BLR-062'}
                         </span>
                       </div>
-                      <div className="flex items-center justify-between text-[9px] text-slate-500 pt-1 border-t border-noc-divider">
-                        <span>Expected Util Delta: {act.expected_delta_util_pct ?? -14.2}%</span>
-                        <span>Latency Delta: {act.expected_delta_latency_ms ?? -3.5} ms</span>
+                      <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1.5 border-t border-slate-200/70 font-mono tabular-nums">
+                        <span>Expected util delta: {act.expected_delta_util_pct ?? -14.2}%</span>
+                        <span>Latency delta: {act.expected_delta_latency_ms ?? -3.5} ms</span>
                       </div>
                     </div>
                   ))}
                 </div>
               ) : realtimeData && Array.isArray(realtimeData.load_distribution) && realtimeData.load_distribution.length > 0 ? (
-                <div className="space-y-2 max-h-[220px] overflow-y-auto">
+                <div className="space-y-2 max-h-[250px] overflow-y-auto pr-0.5">
                   {realtimeData.load_distribution.map((vec, idx) => (
                     <div
                       key={idx}
-                      className="p-2.5 rounded bg-noc-card border border-noc-border text-xs font-mono space-y-1"
+                      className="p-3 rounded-lg bg-slate-50/70 border border-slate-200 text-xs space-y-1.5"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-bold text-noc-cyan text-[11px]">
+                        <span className="font-mono font-semibold text-blue-700 text-[11px]">
                           OFFLOAD_TRAFFIC_TO_NEIGHBOR
                         </span>
-                        <span className="text-emerald-400 font-bold">+{vec.offload_mbps} Mbps Offload</span>
+                        <span className="text-emerald-600 font-mono font-semibold tabular-nums">
+                          +{vec.offload_mbps} Mbps offload
+                        </span>
                       </div>
-                      <div className="flex items-center gap-2 text-[10px] text-slate-400">
-                        <span className="text-red-400 font-semibold">Source: {vec.from_cell_id}</span>
-                        <ChevronRight className="w-3 h-3 text-slate-600" />
-                        <span className="text-noc-cyan font-semibold">Donor Target: {vec.to_cell_id}</span>
+                      <div className="flex items-center gap-1.5 text-[11px] font-mono">
+                        <span className="text-red-600 font-medium">Source: {vec.from_cell_id}</span>
+                        <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                        <span className="text-blue-600 font-medium">Donor: {vec.to_cell_id}</span>
                       </div>
-                      <div className="flex items-center justify-between text-[9px] text-slate-500 pt-1 border-t border-noc-divider">
-                        <span>Relief: Absorbs {(vec.offload_mbps / (surgeTower?.deficit_mbps || 1) * 100).toFixed(0)}% deficit</span>
-                        <span>Constraint: Donor Util &le; 78%</span>
+                      <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1.5 border-t border-slate-200/70 font-mono tabular-nums">
+                        <span>
+                          Relief: absorbs {((vec.offload_mbps / (surgeTower?.deficit_mbps || 1)) * 100).toFixed(0)}% deficit
+                        </span>
+                        <span>Constraint: Donor util &le; 78%</span>
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="text-slate-500 text-xs font-mono py-6 text-center">
-                  No plan active. Click "Generate New Plan" to run constrained optimization.
+                <div className="text-slate-500 text-xs py-8 text-center bg-slate-50 rounded-lg border border-slate-200/70">
+                  No plan active. Click <span className="font-medium text-slate-700">Generate New Plan</span> to run constrained optimization.
                 </div>
               )}
             </div>
 
             {/* Governance Action Lifecycle Controls */}
             {selectedPlan && (
-              <div className="mt-4 pt-3 border-t border-noc-border flex items-center justify-between">
-                <div className="text-[11px] font-mono text-slate-400">
-                  <span>State Version: {selectedPlan.state_version}</span>
+              <div className="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                <div className="text-xs font-mono text-slate-500 tabular-nums">
+                  State version: <span className="font-semibold text-slate-800">{selectedPlan.state_version}</span>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     onClick={handleReject}
                     disabled={isActing || selectedPlan.status !== 'PENDING_APPROVAL'}
-                    className="px-3 py-1.5 bg-red-950/70 hover:bg-red-900 border border-red-700/60 text-xs font-mono text-red-300 rounded transition disabled:opacity-40"
+                    className="px-3 py-1.5 bg-white hover:bg-red-50 border border-red-200 text-xs font-medium text-red-600 rounded-lg transition-colors disabled:opacity-40"
                   >
                     Reject
                   </button>
@@ -726,7 +737,7 @@ export const PredictionOrchestration: React.FC<PredictionOrchestrationProps> = (
                   <button
                     onClick={handleApprove}
                     disabled={isActing || selectedPlan.status !== 'PENDING_APPROVAL'}
-                    className="px-3 py-1.5 bg-emerald-950 hover:bg-emerald-900 border border-emerald-600/60 text-xs font-mono font-bold text-emerald-300 rounded transition disabled:opacity-40"
+                    className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-xs font-medium text-white rounded-lg shadow-sm transition-colors disabled:opacity-40"
                   >
                     Approve Plan
                   </button>
@@ -734,7 +745,7 @@ export const PredictionOrchestration: React.FC<PredictionOrchestrationProps> = (
                   <button
                     onClick={handleExecute}
                     disabled={isActing || selectedPlan.status !== 'APPROVED'}
-                    className="px-4 py-1.5 bg-gradient-to-r from-noc-cyan to-noc-teal hover:opacity-90 text-slate-950 text-xs font-mono font-bold rounded shadow-md transition disabled:opacity-40 flex items-center gap-1.5"
+                    className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg shadow-sm transition-colors disabled:opacity-40 flex items-center gap-1.5"
                   >
                     <Play className="w-3.5 h-3.5 fill-current" />
                     <span>Execute in Sim</span>
@@ -744,13 +755,13 @@ export const PredictionOrchestration: React.FC<PredictionOrchestrationProps> = (
             )}
           </div>
 
-          <div className="p-3 bg-noc-surface border border-noc-border rounded-lg text-xs font-mono text-slate-400 flex items-center justify-between">
-            <span className="flex items-center gap-1.5">
-              <ShieldAlert className="w-4 h-4 text-noc-cyan" />
-              <span>Governance Safety Rule:</span>
+          <div className="px-4 py-3 bg-white border border-slate-200 rounded-xl shadow-card text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
+            <span className="flex items-center gap-2 font-medium text-slate-900">
+              <ShieldAlert className="w-4 h-4 text-blue-600" />
+              <span>Governance safety rule</span>
             </span>
-            <span className="text-[11px] text-slate-300">
-              Plans are strictly version-locked. Execution rejected if network state changed.
+            <span className="text-slate-500">
+              Plans are strictly version-locked. Execution is rejected if network state changes.
             </span>
           </div>
         </div>

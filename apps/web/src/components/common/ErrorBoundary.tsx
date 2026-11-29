@@ -35,25 +35,25 @@ export class ErrorBoundary extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="flex flex-col items-center justify-center min-h-[400px] p-8 bg-noc-surface border border-red-800/60 rounded-xl space-y-5 text-center">
-          <div className="w-14 h-14 rounded-full bg-red-950/80 border border-red-500/60 flex items-center justify-center text-red-400">
-            <AlertTriangle className="w-8 h-8" />
+        <div className="flex flex-col items-center justify-center min-h-[420px] p-8 bg-white border border-slate-200 rounded-xl shadow-card space-y-5 text-center max-w-xl mx-auto my-8">
+          <div className="w-12 h-12 rounded-full bg-red-50 border border-red-200 flex items-center justify-center text-red-600">
+            <AlertTriangle className="w-6 h-6" />
           </div>
-          <div className="space-y-1">
-            <h2 className="text-lg font-bold font-mono text-slate-100">Display Module Interrupted</h2>
-            <p className="text-xs font-mono text-slate-400 max-w-md">
-              A runtime data format discrepancy occurred while rendering this view. The NOC Shell remains active.
+          <div className="space-y-1.5">
+            <h2 className="text-base font-semibold text-slate-900">View interrupted</h2>
+            <p className="text-xs text-slate-500 max-w-md leading-relaxed">
+              A runtime data format discrepancy occurred while rendering this view. The console shell remains active.
             </p>
           </div>
           {this.state.error && (
-            <div className="bg-noc-card border border-noc-border p-3 rounded text-[11px] font-mono text-red-300 max-w-lg text-left overflow-x-auto">
+            <div className="bg-slate-50 border border-slate-200 p-3 rounded-lg text-[11px] font-mono text-red-700 max-w-lg w-full text-left overflow-x-auto">
               {this.state.error.message}
             </div>
           )}
           <div className="flex items-center gap-3">
             <button
               onClick={this.handleReset}
-              className="px-4 py-2 bg-noc-cyan/20 hover:bg-noc-cyan/30 border border-noc-cyan/60 rounded text-xs font-mono font-semibold text-noc-cyan flex items-center gap-2 transition"
+              className="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium shadow-sm flex items-center gap-2 transition-colors"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Retry Component</span>
@@ -64,9 +64,9 @@ export class ErrorBoundary extends Component<Props, State> {
                   this.setState({ hasError: false, error: null });
                   this.props.fallbackScreen?.();
                 }}
-                className="px-4 py-2 bg-noc-card hover:bg-noc-hover border border-noc-border rounded text-xs font-mono text-slate-300 flex items-center gap-2 transition"
+                className="px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 flex items-center gap-2 transition-colors"
               >
-                <Home className="w-3.5 h-3.5" />
+                <Home className="w-3.5 h-3.5 text-slate-500" />
                 <span>Return to Command Centre</span>
               </button>
             )}

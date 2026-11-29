@@ -4,42 +4,42 @@
 
 @layer base {
   body {
-    @apply bg-noc-bg text-slate-100 font-sans;
+    @apply bg-slate-50 text-slate-900 font-sans;
   }
 }
 
-/* Custom scrollbars for dense NOC tables and panels */
+/* Clean light scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0B0F19;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #2A364E;
+  background: #CBD5E1;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3B4D70;
+  background: #94A3B8;
 }
 
-/* Leaflet NOC custom marker animations */
+/* Leaflet active surge epicenter pulse ring */
 @keyframes pulse-ring {
   0% {
     transform: scale(0.6);
-    opacity: 0.9;
+    opacity: 0.85;
   }
   100% {
-    transform: scale(2.4);
+    transform: scale(2.3);
     opacity: 0;
   }
 }
 
 .radar-ring {
   position: absolute;
-  top: -12px;
-  left: -12px;
+  top: -11px;
+  left: -11px;
   width: 44px;
   height: 44px;
   border-radius: 50%;
@@ -48,28 +48,46 @@
   pointer-events: none;
 }
 
-.donor-glow {
-  box-shadow: 0 0 14px 4px rgba(6, 182, 212, 0.6);
-}
-
-/* Google Maps Dark Mode NOC filter */
+/* Google Maps tile style filters */
 .gmaps-dark-tiles .leaflet-tile-pane {
   filter: brightness(0.65) invert(1) contrast(1.25) hue-rotate(200deg) saturate(0.35);
 }
 
 .gmaps-satellite-tiles .leaflet-tile-pane {
-  filter: contrast(1.1) brightness(0.9);
+  filter: contrast(1.05) brightness(0.95);
 }
 
+/* Crisp white SaaS Leaflet popups */
 .leaflet-popup-content-wrapper {
-  background: #0E1526 !important;
-  color: #F1F5F9 !important;
-  border: 1px solid #1E293B !important;
-  border-radius: 8px !important;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.7) !important;
-  font-family: ui-monospace, monospace;
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.12) !important;
+  font-family: Inter, system-ui, sans-serif;
 }
 
 .leaflet-popup-tip {
-  background: #0E1526 !important;
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+}
+
+.leaflet-popup-close-button {
+  color: #64748B !important;
+}
+
+.leaflet-popup-close-button:hover {
+  color: #0F172A !important;
+}
+
+/* Transparent wrapper for custom load-splitting vector tooltips */
+.vector-tooltip {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.vector-tooltip::before {
+  display: none !important;
 }

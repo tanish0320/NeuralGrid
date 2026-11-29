@@ -1,17 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
-import {
-  Compass,
-  Filter,
-  Layers,
-  MapPin,
-  Maximize2,
-  Radio,
-  RefreshCw,
-  TrendingUp,
-  Zap,
-} from 'lucide-react';
-import { Badge } from './common/Badge';
+import { Compass, Zap } from 'lucide-react';
 import {
   CellImpactAggregated,
   CellOverlapSummary,
@@ -53,7 +42,7 @@ export const BangaloreGeoMap: React.FC<BangaloreGeoMapProps> = ({
   const tileLayerRef = useRef<L.TileLayer | null>(null);
 
   const [filterMode, setFilterMode] = useState<'ALL' | 'SURGE_ONLY' | 'CBD' | 'WHITEFIELD' | 'ECITY'>('ALL');
-  const [mapStyle, setMapStyle] = useState<'GOOGLE_DARK' | 'GOOGLE_ROADMAP' | 'GOOGLE_SATELLITE'>('GOOGLE_DARK');
+  const [mapStyle, setMapStyle] = useState<'GOOGLE_DARK' | 'GOOGLE_ROADMAP' | 'GOOGLE_SATELLITE'>('GOOGLE_ROADMAP');
 
   // Initialize Leaflet map
   useEffect(() => {
@@ -118,10 +107,9 @@ export const BangaloreGeoMap: React.FC<BangaloreGeoMapProps> = ({
 
     // 1. Plot Venue Marker & Influence Footprint (if available)
     if (venueLocation && venueLocation.lat && venueLocation.lon) {
-      // 3.0 km Influence Radius
       L.circle([venueLocation.lat, venueLocation.lon], {
         radius: 3000,
-        color: '#F59E0B',
+        color: '#D97706',
         weight: 1.5,
         dashArray: '4, 6',
         fillColor: '#F59E0B',
@@ -132,25 +120,25 @@ export const BangaloreGeoMap: React.FC<BangaloreGeoMapProps> = ({
         className: 'custom-venue-icon',
         html: `
           <div style="position: relative; display: flex; flex-direction: column; align-items: center;">
-            <div style="background: #F59E0B; border: 2px solid #FFF; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 15px rgba(245, 158, 11, 0.8);">
-              <span style="font-size: 11px; font-weight: bold; color: #000;">★</span>
+            <div style="background: #F59E0B; border: 2px solid #FFFFFF; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(217, 119, 6, 0.45);">
+              <span style="width: 6px; height: 6px; border-radius: 50%; background: #FFFFFF; display: block;"></span>
             </div>
-            <div style="background: #0E1526; border: 1px solid #F59E0B; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-family: monospace; font-weight: bold; color: #F59E0B; margin-top: 3px; white-space: nowrap;">
-              VENUE: ${venueLocation.name.substring(0, 20)}
+            <div style="background: #FFFFFF; border: 1px solid #FCD34D; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-family: Inter, system-ui, sans-serif; font-weight: 600; color: #92400E; margin-top: 3px; white-space: nowrap; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);">
+              Venue: ${venueLocation.name.substring(0, 22)}
             </div>
           </div>
         `,
-        iconSize: [120, 40],
-        iconAnchor: [60, 11],
+        iconSize: [140, 40],
+        iconAnchor: [70, 10],
       });
 
       L.marker([venueLocation.lat, venueLocation.lon], { icon: venueIcon })
         .bindPopup(`
-          <div style="font-family: monospace; font-size: 11px;">
-            <div style="color: #F59E0B; font-weight: bold; margin-bottom: 4px;">★ EVENT EPICENTER VENUE</div>
-            <div style="color: #F1F5F9; font-weight: 600;">${venueLocation.name}</div>
-            <div style="color: #94A3B8; font-size: 10px; margin-top: 2px;">Coords: ${venueLocation.lat.toFixed(4)}°N, ${venueLocation.lon.toFixed(4)}°E</div>
-            <div style="color: #F59E0B; font-size: 10px; margin-top: 2px;">Influence Horizon: 3.0 km Radius</div>
+          <div style="font-family: Inter, system-ui, sans-serif; font-size: 12px; min-width: 190px;">
+            <div style="color: #B45309; font-weight: 600; font-size: 11px; margin-bottom: 4px;">Event Epicenter Venue</div>
+            <div style="color: #0F172A; font-weight: 600;">${venueLocation.name}</div>
+            <div style="color: #64748B; font-size: 11px; margin-top: 4px; font-family: JetBrains Mono, monospace;">${venueLocation.lat.toFixed(4)}°N, ${venueLocation.lon.toFixed(4)}°E</div>
+            <div style="color: #B45309; font-size: 11px; margin-top: 2px;">Influence radius: 3.0 km</div>
           </div>
         `)
         .addTo(markersLayer);
@@ -179,102 +167,117 @@ export const BangaloreGeoMap: React.FC<BangaloreGeoMapProps> = ({
       let markerHtml = '';
 
       if (isSurge) {
-        // Surge Epicenter: pulsating red radar marker
         markerHtml = `
           <div style="position: relative; display: flex; flex-direction: column; align-items: center; cursor: pointer;">
             <div class="radar-ring"></div>
-            <div style="background: #EF4444; border: 2px solid #FFF; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 18px #EF4444; z-index: 10;">
-              <span style="font-size: 10px; font-weight: 900; color: #FFF;">!</span>
+            <div style="background: #DC2626; border: 2px solid #FFFFFF; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 10px rgba(220, 38, 38, 0.5); z-index: 10;">
+              <span style="font-size: 11px; font-weight: 700; color: #FFFFFF;">!</span>
             </div>
-            <div style="background: #7F1D1D; border: 1px solid #EF4444; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-family: monospace; font-weight: bold; color: #FCA5A5; margin-top: 4px; white-space: nowrap;">
-              ${c.cell_id} [${surgeTower.overload_pct}% OVERLOAD]
+            <div style="background: #FFFFFF; border: 1px solid #FCA5A5; padding: 2px 7px; border-radius: 6px; font-size: 10px; font-family: JetBrains Mono, monospace; font-weight: 600; color: #B91C1C; margin-top: 4px; white-space: nowrap; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);">
+              ${c.cell_id} · ${surgeTower.overload_pct}%
             </div>
           </div>
         `;
       } else if (isMitigating && mitData) {
-        // Mitigating Donor Tower: glowing cyan marker with offload relief badge
         markerHtml = `
           <div style="position: relative; display: flex; flex-direction: column; align-items: center; cursor: pointer;">
-            <div style="background: #06B6D4; border: 2px solid #A5F3FC; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 14px rgba(6, 182, 212, 0.8); z-index: 10;">
-              <span style="font-size: 9px; font-weight: 900; color: #083344;">⇄</span>
+            <div style="background: #2563EB; border: 2px solid #FFFFFF; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.45); z-index: 10;">
+              <span style="width: 5px; height: 5px; border-radius: 50%; background: #FFFFFF; display: block;"></span>
             </div>
-            <div style="background: #083344; border: 1px solid #06B6D4; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-family: monospace; font-weight: bold; color: #67E8F9; margin-top: 3px; white-space: nowrap;">
+            <div style="background: #FFFFFF; border: 1px solid #93C5FD; padding: 2px 6px; border-radius: 6px; font-size: 10px; font-family: JetBrains Mono, monospace; font-weight: 600; color: #1D4ED8; margin-top: 3px; white-space: nowrap; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);">
               ${c.cell_id} (+${mitData.offload_allocated_mbps}M)
             </div>
           </div>
         `;
       } else if (impactMap.has(c.cell_id) && (impactMap.get(c.cell_id)?.combined_demand_delta_mbps ?? 0) > 0) {
-        // Cell experiencing Phase 5 Event Impact
         const imp = impactMap.get(c.cell_id)!;
         const ov = overlapMap.get(c.cell_id);
         const isCrit = imp.congestion_risk_band === 'CRITICAL';
         const isHi = imp.congestion_risk_band === 'HIGH';
-        const color = isCrit ? '#EF4444' : isHi ? '#F59E0B' : '#06B6D4';
-        const borderColor = isSelected ? '#FFFFFF' : color;
+        const color = isCrit ? '#DC2626' : isHi ? '#D97706' : '#2563EB';
+        const textColor = isCrit ? '#B91C1C' : isHi ? '#B45309' : '#1D4ED8';
+        const borderColor = isSelected ? '#0F172A' : '#FFFFFF';
         markerHtml = `
           <div style="position: relative; display: flex; flex-direction: column; align-items: center; cursor: pointer;">
-            <div style="background: ${color}; border: 1.5px solid ${borderColor}; width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 10px ${color}80; z-index: 5;"></div>
-            <div style="background: #0B132B; border: 1px solid ${color}; padding: 1px 4px; border-radius: 3px; font-size: 8px; font-family: monospace; font-weight: bold; color: ${color}; margin-top: 2px; white-space: nowrap;">
+            <div style="background: ${color}; border: 2px solid ${borderColor}; width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25); z-index: 5;"></div>
+            <div style="background: #FFFFFF; border: 1px solid ${color}; padding: 1px 5px; border-radius: 5px; font-size: 9px; font-family: JetBrains Mono, monospace; font-weight: 600; color: ${textColor}; margin-top: 2px; white-space: nowrap; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);">
               ${c.cell_id} +${imp.combined_demand_delta_mbps.toFixed(0)}M${ov ? ` [${ov.overlapping_event_count}E]` : ''}
             </div>
           </div>
         `;
       } else {
-        // Normal Cell Tower
-        const color = c.initial_state === 'STANDBY' ? '#A855F7' : c.is_emergency ? '#F59E0B' : '#10B981';
-        const borderColor = isSelected ? '#FFFFFF' : '#047857';
-        const size = isSelected ? 16 : 11;
+        const color = c.initial_state === 'STANDBY' ? '#7C3AED' : c.is_emergency ? '#D97706' : '#10B981';
+        const borderColor = isSelected ? '#0F172A' : '#FFFFFF';
+        const size = isSelected ? 15 : 11;
         markerHtml = `
-          <div style="width: ${size}px; height: ${size}px; border-radius: 50%; background: ${color}; border: 1.5px solid ${borderColor}; box-shadow: 0 0 6px ${color}80; cursor: pointer;"></div>
+          <div style="width: ${size}px; height: ${size}px; border-radius: 50%; background: ${color}; border: 2px solid ${borderColor}; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3); cursor: pointer;"></div>
         `;
       }
 
       const icon = L.divIcon({
         className: 'custom-tower-marker',
         html: markerHtml,
-        iconSize: isSurge ? [140, 50] : isMitigating ? [130, 45] : impactMap.has(c.cell_id) && (impactMap.get(c.cell_id)?.combined_demand_delta_mbps ?? 0) > 0 ? [100, 35] : [16, 16],
-        iconAnchor: isSurge ? [70, 11] : isMitigating ? [65, 9] : impactMap.has(c.cell_id) && (impactMap.get(c.cell_id)?.combined_demand_delta_mbps ?? 0) > 0 ? [50, 7] : [8, 8],
+        iconSize: isSurge
+          ? [140, 50]
+          : isMitigating
+          ? [130, 45]
+          : impactMap.has(c.cell_id) && (impactMap.get(c.cell_id)?.combined_demand_delta_mbps ?? 0) > 0
+          ? [100, 35]
+          : [16, 16],
+        iconAnchor: isSurge
+          ? [70, 11]
+          : isMitigating
+          ? [65, 9]
+          : impactMap.has(c.cell_id) && (impactMap.get(c.cell_id)?.combined_demand_delta_mbps ?? 0) > 0
+          ? [50, 7]
+          : [8, 8],
       });
 
       const marker = L.marker([lat, lon], { icon }).addTo(markersLayer);
 
-      // Popup Content
+      const headerLabel = isSurge
+        ? 'Surge Epicenter Tower'
+        : isMitigating
+        ? 'Mitigating Donor Tower'
+        : 'Cell Tower';
+      const headerColor = isSurge ? '#DC2626' : isMitigating ? '#2563EB' : '#059669';
+
       let popupContent = `
-        <div style="font-family: monospace; font-size: 11px; line-height: 1.4;">
-          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1E293B; padding-bottom: 4px; margin-bottom: 6px;">
-            <span style="font-weight: bold; color: ${isSurge ? '#EF4444' : isMitigating ? '#06B6D4' : '#10B981'};">
-              ${isSurge ? '🚨 SURGE EPICENTER TOWER' : isMitigating ? '⚡ DONOR MITIGATING TOWER' : 'CELL TOWER'}
-            </span>
-            <span style="color: #94A3B8; font-size: 10px;">${c.cell_id}</span>
+        <div style="font-family: Inter, system-ui, sans-serif; font-size: 12px; line-height: 1.5; min-width: 210px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid #E2E8F0; padding-bottom: 6px; margin-bottom: 6px;">
+            <span style="font-weight: 600; color: ${headerColor}; font-size: 11px;">${headerLabel}</span>
+            <span style="color: #475569; font-size: 11px; font-family: JetBrains Mono, monospace; font-weight: 600;">${c.cell_id}</span>
           </div>
-          <div><span style="color: #94A3B8;">Region:</span> <span style="color: #F1F5F9;">${c.region}</span></div>
-          <div><span style="color: #94A3B8;">State:</span> <span style="color: ${c.current_state === 'STANDBY' ? '#A855F7' : '#10B981'}; font-weight: bold;">${c.current_state || c.initial_state}</span></div>
-          <div><span style="color: #94A3B8;">Capacity:</span> <span style="color: #F1F5F9;">${c.capacity_mbps.toFixed(0)} Mbps</span></div>
-          <div><span style="color: #94A3B8;">Base Load:</span> <span style="color: #F1F5F9;">${(c.base_load_mbps ?? 0).toFixed(0)} Mbps</span></div>
+          <div style="display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 11px;">
+            <span style="color: #64748B;">Region</span><span style="color: #0F172A; font-weight: 500; text-align: right;">${c.region}</span>
+            <span style="color: #64748B;">State</span><span style="color: ${c.current_state === 'STANDBY' ? '#7C3AED' : '#059669'}; font-weight: 600; text-align: right;">${c.current_state || c.initial_state}</span>
+            <span style="color: #64748B;">Capacity</span><span style="color: #0F172A; font-family: JetBrains Mono, monospace; text-align: right;">${c.capacity_mbps.toFixed(0)} Mbps</span>
+            <span style="color: #64748B;">Base load</span><span style="color: #0F172A; font-family: JetBrains Mono, monospace; text-align: right;">${(c.base_load_mbps ?? 0).toFixed(0)} Mbps</span>
+          </div>
       `;
 
       if (isSurge && surgeTower) {
         popupContent += `
-          <div style="margin-top: 6px; padding-top: 6px; border-top: 1px dashed #EF4444; color: #FCA5A5;">
-            <div><strong>Surge Uplift:</strong> +${surgeTower.surge_uplift_mbps} Mbps</div>
-            <div><strong>Total Unmitigated:</strong> ${surgeTower.total_demand_mbps} Mbps</div>
-            <div><strong>Utilization:</strong> <span style="color: #EF4444; font-weight: bold;">${surgeTower.overload_pct}% (OVERLOAD)</span></div>
-            <div><strong>Required Offload:</strong> ${surgeTower.deficit_mbps} Mbps</div>
+          <div style="margin-top: 8px; padding-top: 6px; border-top: 1px solid #FEE2E2; font-size: 11px; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px;">
+            <span style="color: #64748B;">Surge uplift</span><span style="color: #B91C1C; font-weight: 600; font-family: JetBrains Mono, monospace; text-align: right;">+${surgeTower.surge_uplift_mbps} Mbps</span>
+            <span style="color: #64748B;">Total demand</span><span style="color: #0F172A; font-family: JetBrains Mono, monospace; text-align: right;">${surgeTower.total_demand_mbps} Mbps</span>
+            <span style="color: #64748B;">Utilization</span><span style="color: #DC2626; font-weight: 700; font-family: JetBrains Mono, monospace; text-align: right;">${surgeTower.overload_pct}%</span>
+            <span style="color: #64748B;">Required offload</span><span style="color: #0F172A; font-weight: 600; font-family: JetBrains Mono, monospace; text-align: right;">${surgeTower.deficit_mbps} Mbps</span>
           </div>
         `;
       } else if (isMitigating && mitData) {
         popupContent += `
-          <div style="margin-top: 6px; padding-top: 6px; border-top: 1px dashed #06B6D4; color: #67E8F9;">
-            <div><strong>Distance from Epicenter:</strong> ${mitData.distance_km} km</div>
-            <div><strong>Headroom Before:</strong> ${mitData.headroom_before_mbps} Mbps</div>
-            <div><strong>Offload Absorbed:</strong> +${mitData.offload_allocated_mbps} Mbps</div>
-            <div><strong>Post-Mitigation Util:</strong> <span style="color: #10B981; font-weight: bold;">${mitData.util_after_pct}% (Safe &lt; 78%)</span></div>
+          <div style="margin-top: 8px; padding-top: 6px; border-top: 1px solid #DBEAFE; font-size: 11px; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px;">
+            <span style="color: #64748B;">Distance</span><span style="color: #0F172A; font-family: JetBrains Mono, monospace; text-align: right;">${mitData.distance_km} km</span>
+            <span style="color: #64748B;">Headroom before</span><span style="color: #0F172A; font-family: JetBrains Mono, monospace; text-align: right;">${mitData.headroom_before_mbps} Mbps</span>
+            <span style="color: #64748B;">Offload absorbed</span><span style="color: #2563EB; font-weight: 600; font-family: JetBrains Mono, monospace; text-align: right;">+${mitData.offload_allocated_mbps} Mbps</span>
+            <span style="color: #64748B;">Post-mitigation</span><span style="color: #059669; font-weight: 600; font-family: JetBrains Mono, monospace; text-align: right;">${mitData.util_after_pct}%</span>
           </div>
         `;
       }
 
       popupContent += `
-        <div style="margin-top: 6px; color: #64748B; font-size: 9px;">Click tower to inspect telemetry</div>
+        <div style="margin-top: 8px; color: #94A3B8; font-size: 10px;">Click tower to inspect telemetry</div>
       </div>`;
 
       marker.bindPopup(popupContent);
@@ -287,21 +290,21 @@ export const BangaloreGeoMap: React.FC<BangaloreGeoMapProps> = ({
     if (surgeTower) {
       loadVectors.forEach((vec) => {
         const polyline = L.polyline([vec.from_coords, vec.to_coords], {
-          color: '#06B6D4',
+          color: '#2563EB',
           weight: 2.5,
           opacity: 0.85,
           dashArray: '6, 8',
         }).addTo(vectorsLayer);
 
         polyline.bindTooltip(
-          `<div style="font-family: monospace; font-size: 10px; font-weight: bold; color: #06B6D4; background: #083344; padding: 2px 6px; border-radius: 4px; border: 1px solid #06B6D4;">${vec.label}</div>`,
+          `<div style="font-family: JetBrains Mono, monospace; font-size: 10px; font-weight: 600; color: #1D4ED8; background: #FFFFFF; padding: 2px 6px; border-radius: 5px; border: 1px solid #93C5FD; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);">${vec.label}</div>`,
           { permanent: true, direction: 'center', className: 'vector-tooltip' }
         );
       });
     }
   }, [cells, surgeTower, mitigatingTowers, loadVectors, venueLocation, cellImpacts, cellOverlaps, filterMode, selectedCellId, onSelectCell]);
 
-  // Center map only when the active surge epicenter changes (so clicking cells doesn't snap camera back)
+  // Center map only when the active surge epicenter changes
   useEffect(() => {
     if (mapInstanceRef.current && surgeTower) {
       mapInstanceRef.current.setView([surgeTower.lat, surgeTower.lon], 13, { animate: true });
@@ -321,94 +324,101 @@ export const BangaloreGeoMap: React.FC<BangaloreGeoMapProps> = ({
   };
 
   return (
-    <div className={`relative bg-noc-surface border border-noc-border rounded-lg overflow-hidden flex flex-col ${className}`}>
+    <div className={`relative bg-white border border-slate-200 rounded-xl shadow-card overflow-hidden flex flex-col ${className}`}>
       {/* Top Map Action Strip */}
-      <div className="p-3 bg-noc-surface border-b border-noc-border flex items-center justify-between z-10">
-        <div className="flex items-center gap-2">
-          <Radio className="w-4 h-4 text-noc-cyan animate-pulse" />
-          <span className="text-xs font-mono font-bold text-slate-100">
-            BENGALURU GEOGRAPHICAL CELL TOPOLOGY
+      <div className="px-4 py-3 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 z-10">
+        <div className="flex items-center gap-2.5">
+          <h3 className="text-sm font-semibold text-slate-900">
+            Bengaluru Cell Topology
+          </h3>
+          <span className="text-xs text-slate-500 font-mono tabular-nums">
+            100 towers
           </span>
-          <span className="text-[10px] font-mono text-slate-400 bg-noc-bg px-2 py-0.5 rounded border border-noc-border">
-            100 CELL TOWERS PLOTTED
-          </span>
-          <Badge type="PUBLIC_SOURCE" label="GOOGLE MAPS CDN" />
         </div>
 
         {/* Filters and Controls */}
-        <div className="flex items-center gap-1.5 text-xs font-mono">
-          {/* Google Maps Style Toggle */}
-          <div className="flex bg-noc-bg rounded p-0.5 border border-noc-border mr-1">
-            <button
-              onClick={() => setMapStyle('GOOGLE_DARK')}
-              className={`px-2 py-0.5 rounded text-[10px] font-bold transition-colors ${
-                mapStyle === 'GOOGLE_DARK' ? 'bg-noc-cyan text-noc-bg' : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              GMaps Dark
-            </button>
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          {/* Map Style Segmented Control */}
+          <div className="inline-flex bg-slate-100 rounded-lg p-0.5 border border-slate-200/80">
             <button
               onClick={() => setMapStyle('GOOGLE_ROADMAP')}
-              className={`px-2 py-0.5 rounded text-[10px] font-bold transition-colors ${
-                mapStyle === 'GOOGLE_ROADMAP' ? 'bg-noc-cyan text-noc-bg' : 'text-slate-400 hover:text-slate-200'
+              className={`px-2.5 py-1 rounded-md text-xs transition-colors ${
+                mapStyle === 'GOOGLE_ROADMAP'
+                  ? 'bg-white text-slate-900 font-medium shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              GMaps Normal
+              Map
+            </button>
+            <button
+              onClick={() => setMapStyle('GOOGLE_DARK')}
+              className={`px-2.5 py-1 rounded-md text-xs transition-colors ${
+                mapStyle === 'GOOGLE_DARK'
+                  ? 'bg-white text-slate-900 font-medium shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Dark
             </button>
             <button
               onClick={() => setMapStyle('GOOGLE_SATELLITE')}
-              className={`px-2 py-0.5 rounded text-[10px] font-bold transition-colors ${
-                mapStyle === 'GOOGLE_SATELLITE' ? 'bg-noc-cyan text-noc-bg' : 'text-slate-400 hover:text-slate-200'
+              className={`px-2.5 py-1 rounded-md text-xs transition-colors ${
+                mapStyle === 'GOOGLE_SATELLITE'
+                  ? 'bg-white text-slate-900 font-medium shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               Satellite
             </button>
           </div>
 
-          <button
-            onClick={() => setFilterMode('ALL')}
-            className={`px-2.5 py-1 rounded text-[11px] transition-colors ${
-              filterMode === 'ALL'
-                ? 'bg-noc-cyan text-noc-bg font-bold'
-                : 'bg-noc-bg text-slate-400 hover:text-slate-200 border border-noc-border'
-            }`}
-          >
-            All 100 Towers
-          </button>
-          <button
-            onClick={() => setFilterMode('SURGE_ONLY')}
-            className={`px-2.5 py-1 rounded text-[11px] transition-colors ${
-              filterMode === 'SURGE_ONLY'
-                ? 'bg-noc-amber text-noc-bg font-bold'
-                : 'bg-noc-bg text-slate-400 hover:text-slate-200 border border-noc-border'
-            }`}
-          >
-            Surge & Donors Only
-          </button>
-          <button
-            onClick={() => setFilterMode('CBD')}
-            className={`px-2 py-1 rounded text-[11px] transition-colors ${
-              filterMode === 'CBD'
-                ? 'bg-slate-200 text-noc-bg font-bold'
-                : 'bg-noc-bg text-slate-400 hover:text-slate-200 border border-noc-border'
-            }`}
-          >
-            CBD / Palace Grounds
-          </button>
+          {/* Tower Filter Pills */}
+          <div className="inline-flex bg-slate-100 rounded-lg p-0.5 border border-slate-200/80">
+            <button
+              onClick={() => setFilterMode('ALL')}
+              className={`px-2.5 py-1 rounded-md text-xs transition-colors ${
+                filterMode === 'ALL'
+                  ? 'bg-white text-slate-900 font-medium shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              All
+            </button>
+            <button
+              onClick={() => setFilterMode('SURGE_ONLY')}
+              className={`px-2.5 py-1 rounded-md text-xs transition-colors ${
+                filterMode === 'SURGE_ONLY'
+                  ? 'bg-white text-slate-900 font-medium shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Surge & Donors
+            </button>
+            <button
+              onClick={() => setFilterMode('CBD')}
+              className={`px-2.5 py-1 rounded-md text-xs transition-colors ${
+                filterMode === 'CBD'
+                  ? 'bg-white text-slate-900 font-medium shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              CBD
+            </button>
+          </div>
 
           {surgeTower && (
             <button
               onClick={handleFocusSurge}
-              className="px-2.5 py-1 rounded text-[11px] bg-red-950 border border-red-500 text-red-300 font-bold hover:bg-red-900 transition-colors flex items-center gap-1"
+              className="px-2.5 py-1.5 rounded-lg text-xs bg-white hover:bg-red-50 border border-red-200 text-red-600 font-medium transition-colors flex items-center gap-1"
             >
-              <Zap className="w-3 h-3 text-red-400" />
-              Focus Epicenter
+              <Zap className="w-3.5 h-3.5" />
+              <span>Focus Epicenter</span>
             </button>
           )}
 
           <button
             onClick={handleResetView}
-            className="p-1 rounded bg-noc-bg text-slate-400 hover:text-slate-200 border border-noc-border"
+            className="p-1.5 rounded-lg bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-slate-200 transition-colors"
             title="Reset to City Overview"
           >
             <Compass className="w-3.5 h-3.5" />
@@ -416,10 +426,10 @@ export const BangaloreGeoMap: React.FC<BangaloreGeoMapProps> = ({
         </div>
       </div>
 
-      {/* Leaflet Map Canvas with Google Maps direct raster tiles */}
+      {/* Leaflet Map Canvas */}
       <div
         ref={mapContainerRef}
-        className={`w-full flex-1 min-h-[460px] bg-[#0B0F19] ${
+        className={`w-full flex-1 min-h-[460px] bg-slate-100 ${
           mapStyle === 'GOOGLE_DARK'
             ? 'gmaps-dark-tiles'
             : mapStyle === 'GOOGLE_SATELLITE'
@@ -429,32 +439,32 @@ export const BangaloreGeoMap: React.FC<BangaloreGeoMapProps> = ({
       />
 
       {/* Bottom Map Legend Bar */}
-      <div className="px-3 py-2 bg-noc-surface/95 border-t border-noc-border flex items-center justify-between text-[10px] font-mono text-slate-400 z-10">
-        <div className="flex items-center gap-4">
+      <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 z-10">
+        <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-1.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_#EF4444]" />
-            <span className="text-red-400 font-semibold">Surge Epicenter Tower</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-red-600 inline-block" />
+            <span>Surge epicenter</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#06B6D4]" />
-            <span className="text-cyan-400 font-semibold">Mitigating Donor Tower</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block" />
+            <span>Mitigating donor</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <div className="w-4 h-0.5 border-t-2 border-dashed border-cyan-400" />
-            <span className="text-cyan-300">Load-Splitting Vector</span>
+            <span className="w-4 h-0.5 border-t-2 border-dashed border-blue-600 inline-block" />
+            <span>Load-splitting vector</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-            <span>Active Sector Tower</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" />
+            <span>Active sector</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-purple-500" />
-            <span>Standby Booster Tower</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-violet-600 inline-block" />
+            <span>Standby booster</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 text-slate-400">
-          <span>Lat: 12.9716°N, Lon: 77.5946°E (Bengaluru NOC Center)</span>
+        <div className="text-[11px] font-mono text-slate-500 tabular-nums">
+          12.9716° N, 77.5946° E · Bengaluru
         </div>
       </div>
     </div>

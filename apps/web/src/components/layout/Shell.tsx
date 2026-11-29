@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   Activity,
-  AlertTriangle,
   Brain,
   CheckCircle2,
   Clock,
@@ -10,9 +9,7 @@ import {
   Layers,
   Radio,
   RefreshCw,
-  Server,
   ShieldAlert,
-  Wifi,
 } from 'lucide-react';
 import { Badge } from '../common/Badge';
 
@@ -39,6 +36,16 @@ interface ShellProps {
   children: React.ReactNode;
 }
 
+const SCREEN_TITLES: Record<ScreenId, string> = {
+  command: 'Command Centre',
+  eventsense: 'EventSense',
+  twin: 'Network Twin',
+  prediction: 'Prediction & Plans',
+  twinnode: 'TwinNode Live Lab',
+  verification: 'Verification',
+  audit: 'Governance & Audit',
+};
+
 export const Shell: React.FC<ShellProps> = ({
   currentScreen,
   onSelectScreen,
@@ -52,152 +59,180 @@ export const Shell: React.FC<ShellProps> = ({
   isResetting,
   children,
 }) => {
-  const navItems: { id: ScreenId; label: string; icon: React.ReactNode }[] = [
-    { id: 'command', label: 'Command Centre', icon: <Activity className="w-4 h-4" /> },
-    { id: 'eventsense', label: 'EventSense', icon: <Compass className="w-4 h-4" /> },
-    { id: 'twin', label: 'Network Twin', icon: <Layers className="w-4 h-4" /> },
-    { id: 'prediction', label: 'Prediction & Plans', icon: <Brain className="w-4 h-4" /> },
-    { id: 'twinnode', label: 'TwinNode Live Lab', icon: <Cpu className="w-4 h-4" /> },
-    { id: 'verification', label: 'Verification', icon: <CheckCircle2 className="w-4 h-4" /> },
-    { id: 'audit', label: 'Governance / Audit', icon: <ShieldAlert className="w-4 h-4" /> },
+  const navGroups: {
+    group: string;
+    items: { id: ScreenId; label: string; icon: React.ReactNode }[];
+  }[] = [
+    {
+      group: 'Operations',
+      items: [
+        { id: 'command', label: 'Command Centre', icon: <Activity className="w-4 h-4" /> },
+        { id: 'eventsense', label: 'EventSense', icon: <Compass className="w-4 h-4" /> },
+        { id: 'twin', label: 'Network Twin', icon: <Layers className="w-4 h-4" /> },
+      ],
+    },
+    {
+      group: 'Intelligence',
+      items: [
+        { id: 'prediction', label: 'Prediction & Plans', icon: <Brain className="w-4 h-4" /> },
+        { id: 'verification', label: 'Verification', icon: <CheckCircle2 className="w-4 h-4" /> },
+      ],
+    },
+    {
+      group: 'Infrastructure',
+      items: [
+        { id: 'twinnode', label: 'TwinNode Live Lab', icon: <Cpu className="w-4 h-4" /> },
+        { id: 'audit', label: 'Governance / Audit', icon: <ShieldAlert className="w-4 h-4" /> },
+      ],
+    },
   ];
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-noc-bg text-slate-100 font-sans">
+    <div className="flex h-screen w-screen overflow-hidden bg-slate-50 text-slate-900 font-sans">
       {/* Left Navigation Rail */}
-      <aside className="w-64 flex-shrink-0 flex flex-col border-r border-noc-border bg-noc-surface">
+      <aside className="w-60 flex-shrink-0 flex flex-col border-r border-slate-200 bg-white">
         {/* Brand */}
-        <div className="h-16 flex items-center px-5 border-b border-noc-border gap-3">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-noc-cyan to-noc-teal flex items-center justify-center shadow-lg shadow-noc-cyan/20">
-            <Radio className="w-4 h-4 text-slate-950 font-bold" />
+        <div className="h-14 flex items-center px-4 border-b border-slate-200/80 gap-2.5">
+          <div className="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center text-white shadow-sm">
+            <Radio className="w-4 h-4" />
           </div>
-          <div>
-            <div className="font-bold tracking-tight text-sm text-slate-100 flex items-center gap-1.5">
+          <div className="min-w-0">
+            <div className="font-semibold tracking-tight text-sm text-slate-900 flex items-center gap-1.5">
               <span>NeuralGrid</span>
-              <span className="text-[10px] font-mono px-1.5 py-0.2 bg-noc-cyan/20 text-noc-cyan rounded border border-noc-cyan/30">
+              <span className="text-[10px] font-mono px-1.5 py-0.5 bg-slate-100 text-slate-600 rounded border border-slate-200 leading-none">
                 v1.5
               </span>
             </div>
-            <div className="text-[11px] text-slate-400 font-mono tracking-tight">
-              Proactive Telecom NOC
+            <div className="text-[11px] text-slate-500 leading-tight">
+              Network Intelligence
             </div>
           </div>
         </div>
 
         {/* Navigation Menu */}
-        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-          {navItems.map((item) => {
-            const active = currentScreen === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => onSelectScreen(item.id)}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-medium transition-all ${
-                  active
-                    ? 'bg-noc-card text-noc-cyan border border-noc-cyan/40 shadow-sm'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-noc-hover'
-                }`}
-              >
-                <span className={active ? 'text-noc-cyan' : 'text-slate-400'}>{item.icon}</span>
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
+        <nav className="flex-1 px-3 py-4 space-y-5 overflow-y-auto">
+          {navGroups.map((section) => (
+            <div key={section.group}>
+              <div className="px-2.5 mb-1.5 text-[11px] font-medium text-slate-400">
+                {section.group}
+              </div>
+              <div className="space-y-0.5">
+                {section.items.map((item) => {
+                  const active = currentScreen === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => onSelectScreen(item.id)}
+                      className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] transition-colors ${
+                        active
+                          ? 'bg-blue-50 text-blue-700 font-medium'
+                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
+                      }`}
+                    >
+                      <span className={active ? 'text-blue-600' : 'text-slate-400'}>{item.icon}</span>
+                      <span className="truncate">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </nav>
 
-        {/* Epistemic Attribution & System Footer */}
-        <div className="p-3 border-t border-noc-border bg-noc-surface text-[10px] text-slate-400 space-y-2 font-mono">
-          <div className="flex items-center justify-between">
-            <span className="text-slate-500">OPERATOR:</span>
-            <span className="text-slate-300 font-semibold">Tanish (Lead)</span>
+        {/* System Footer */}
+        <div className="p-3.5 border-t border-slate-200/80 bg-white space-y-2.5">
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-xs font-semibold text-slate-700 flex-shrink-0">
+              T
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs font-medium text-slate-900 truncate">Tanish (Lead)</div>
+              <div className="text-[11px] text-slate-500 truncate">Nokia Demo Build · 100 cells</div>
+            </div>
           </div>
-          <div className="flex items-center justify-between">
-            <span className="text-slate-500">PLATFORM:</span>
-            <span className="text-slate-300">Nokia Demo Build</span>
-          </div>
-          <div className="pt-2 border-t border-noc-divider text-[9px] text-slate-500 leading-tight">
-            EventSense Powered by Crawl4AI, GDELT DOC & Feedparser
+          <div className="pt-2 border-t border-slate-100 text-[10px] text-slate-400 leading-relaxed">
+            Crawl4AI · GDELT DOC · Feedparser
           </div>
         </div>
       </aside>
 
       {/* Main Container */}
-      <div className="flex-1 flex flex-col h-full overflow-hidden">
+      <div className="flex-1 flex flex-col h-full overflow-hidden min-w-0">
         {/* Top Control Bar */}
-        <header className="h-16 flex-shrink-0 border-b border-noc-border bg-noc-surface px-6 flex items-center justify-between">
-          {/* Left Metadata Chips */}
-          <div className="flex items-center gap-3">
-            <Badge type="SYNTHETIC" label="SIMULATED NOC" />
-            <div className="h-4 w-px bg-noc-border" />
-            <div className="flex items-center gap-2 text-xs font-mono text-slate-300">
-              <span className="text-slate-500">RUN:</span>
-              <span className="text-noc-cyan truncate max-w-[120px]" title={runId || 'N/A'}>
-                {runId ? runId.substring(0, 8) + '...' : 'INITIAL'}
+        <header className="h-14 flex-shrink-0 border-b border-slate-200/80 bg-white px-6 flex items-center justify-between gap-4">
+          {/* Left Page Identity & Run Context */}
+          <div className="flex items-center gap-3 min-w-0">
+            <h1 className="text-base font-semibold text-slate-900 truncate">
+              {SCREEN_TITLES[currentScreen]}
+            </h1>
+            <Badge type="SYNTHETIC" label="Simulated NOC" />
+            <div className="hidden md:flex items-center gap-2 text-xs text-slate-500 font-mono tabular-nums">
+              <span className="text-slate-300">·</span>
+              <span className="truncate max-w-[130px]" title={runId || 'INITIAL'}>
+                Run {runId ? runId.substring(0, 8) : 'initial'}
               </span>
-            </div>
-            <div className="h-4 w-px bg-noc-border" />
-            <div className="text-xs font-mono text-slate-400">
-              <span className="text-slate-500">SEED:</span> {seed}
-            </div>
-            <div className="h-4 w-px bg-noc-border" />
-            <div className="text-xs font-mono text-slate-400">
-              <span className="text-slate-500">CELLS:</span> 100
+              <span className="text-slate-300">·</span>
+              <span>Seed {seed}</span>
             </div>
           </div>
 
           {/* Right Status Indicators & Reset Control */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2.5 flex-shrink-0">
             {/* Clock & Tick */}
-            <div className="flex items-center gap-2 bg-noc-card px-3 py-1.5 rounded border border-noc-border text-xs font-mono">
-              <Clock className="w-3.5 h-3.5 text-noc-cyan" />
-              <span className="text-slate-300">Tick {tick}</span>
-              <span className="text-slate-500">|</span>
-              <span className="text-slate-400">{simTime.substring(11, 19)} UTC</span>
+            <div className="hidden sm:flex items-center gap-1.5 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-slate-700 tabular-nums">
+              <Clock className="w-3.5 h-3.5 text-slate-400" />
+              <span>Tick {tick}</span>
+              <span className="text-slate-300">·</span>
+              <span className="text-slate-500">{simTime.substring(11, 19)} UTC</span>
             </div>
 
-            {/* Backend API Connection */}
+            {/* Consolidated API & WebSocket Status Pill */}
             <div
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-mono border ${
-                isBackendConnected
-                  ? 'bg-emerald-950/40 border-emerald-600/50 text-emerald-300'
-                  : 'bg-red-950/40 border-red-600/50 text-red-400 animate-pulse'
+              className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs border ${
+                isBackendConnected && isWsConnected
+                  ? 'bg-emerald-50/70 border-emerald-200 text-emerald-800'
+                  : !isBackendConnected
+                  ? 'bg-red-50 border-red-200 text-red-700'
+                  : 'bg-amber-50 border-amber-200 text-amber-800'
+              }`}
+              title={`API: ${isBackendConnected ? 'Online' : 'Disconnected'} | WS: ${
+                isWsConnected ? 'Live' : 'Connecting'
               }`}
             >
-              <div
-                className={`w-2 h-2 rounded-full ${
-                  isBackendConnected ? 'bg-emerald-400' : 'bg-red-400'
-                }`}
-              />
-              <span>API: {isBackendConnected ? 'ONLINE' : 'DISCONNECTED'}</span>
-            </div>
-
-            {/* WebSocket Stream */}
-            <div
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-mono border ${
-                isWsConnected
-                  ? 'bg-cyan-950/40 border-cyan-600/50 text-cyan-300'
-                  : 'bg-amber-950/40 border-amber-600/50 text-amber-400'
-              }`}
-            >
-              <Wifi className="w-3 h-3" />
-              <span>WS: {isWsConnected ? 'LIVE' : 'CONNECTING'}</span>
+              <span className="flex items-center gap-1.5 font-medium">
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    isBackendConnected ? 'bg-emerald-500' : 'bg-red-500'
+                  }`}
+                />
+                <span>API {isBackendConnected ? 'Online' : 'Offline'}</span>
+              </span>
+              <span className="opacity-30">|</span>
+              <span className="flex items-center gap-1.5 font-medium">
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    isWsConnected ? 'bg-emerald-500' : 'bg-amber-500'
+                  }`}
+                />
+                <span>{isWsConnected ? 'Live' : 'Connecting'}</span>
+              </span>
             </div>
 
             {/* Reset Demo Button */}
             <button
               onClick={onResetDemo}
               disabled={isResetting}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-noc-card hover:bg-noc-hover border border-noc-border text-xs font-mono font-medium text-slate-200 rounded transition active:scale-95 disabled:opacity-50"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700 rounded-lg transition-colors active:scale-[0.99] disabled:opacity-50"
             >
-              <RefreshCw className={`w-3.5 h-3.5 text-slate-400 ${isResetting ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 text-slate-500 ${isResetting ? 'animate-spin' : ''}`} />
               <span>Reset Demo</span>
             </button>
           </div>
         </header>
 
         {/* Viewport Content */}
-        <main className="flex-1 overflow-auto bg-noc-bg p-5">
-          {children}
+        <main className="flex-1 overflow-auto bg-slate-50 px-6 py-5">
+          <div className="max-w-[1600px] mx-auto">{children}</div>
         </main>
       </div>
     </div>

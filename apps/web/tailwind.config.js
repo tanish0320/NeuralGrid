@@ -8,23 +8,27 @@ export default {
     extend: {
       colors: {
         noc: {
-          bg: '#0B0F19',
-          surface: '#111827',
-          card: '#182234',
-          border: '#2A364E',
-          divider: '#1F293D',
-          hover: '#222E44',
-          cyan: '#06B6D4',
+          bg: '#F8FAFC',
+          surface: '#FFFFFF',
+          card: '#F8FAFC',
+          border: '#E2E8F0',
+          divider: '#F1F5F9',
+          hover: '#F1F5F9',
+          cyan: '#2563EB',
           teal: '#0D9488',
           green: '#10B981',
-          amber: '#F59E0B',
-          red: '#EF4444',
-        }
+          amber: '#D97706',
+          red: '#DC2626',
+        },
       },
       fontFamily: {
-        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-      }
+        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+      },
+      boxShadow: {
+        card: '0 1px 2px 0 rgba(15, 23, 42, 0.04)',
+        'card-md': '0 4px 12px -2px rgba(15, 23, 42, 0.06)',
+      },
     },
   },
   plugins: [],

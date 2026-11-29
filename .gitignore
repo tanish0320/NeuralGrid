@@ -38,3 +38,6 @@ NeuralGrid_Complete_Project_Summary.docx
 *.pkl
 *.xgb
 *.joblib
+
+# Promotional video build outputs
+brag-output/

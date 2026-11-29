@@ -3,18 +3,12 @@ import {
   AlertTriangle,
   ArrowUpRight,
   Calendar,
-  CheckCircle2,
-  Clock,
   Compass,
   Cpu,
-  Globe,
   Layers,
   MapPin,
-  Radio,
   RefreshCw,
-  Sparkles,
   TrendingUp,
-  Users,
   Zap,
 } from 'lucide-react';
 import { Badge } from '../components/common/Badge';
@@ -28,7 +22,6 @@ import {
   LoadDistributionVector,
   MitigatingTower,
   NodeRecord,
-  RealtimeScanResponse,
   SimulationStateResponse,
   SurgeJustification,
   SurgeTower,
@@ -65,12 +58,12 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
   const [mitigatingTowers, setMitigatingTowers] = useState<MitigatingTower[]>([]);
   const [loadVectors, setLoadVectors] = useState<LoadDistributionVector[]>([]);
   const [justification, setJustification] = useState<SurgeJustification | null>(null);
-  const [discoveredEvents, setDiscoveredEvents] = useState<EventRecord[]>([]);
+  const [, setDiscoveredEvents] = useState<EventRecord[]>([]);
 
   // Execute real-time scan across live Bengaluru RSS feeds
   const handleRealtimeScan = async () => {
     setIsScanning(true);
-    setScanMessage('Scanning real-time Bengaluru news & RSS feeds for crowd gatherings...');
+    setScanMessage('Scanning live Bengaluru news & RSS feeds for crowd gatherings...');
     try {
       const res = await api.realtimeScan('Bengaluru', true, simState?.simulation_id);
       if (res.surge_tower) {
@@ -92,7 +85,7 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
     }
   };
 
-  // Run lightweight read-only preview on mount once simState is ready (full live crawl on explicit button click)
+  // Run lightweight read-only preview on mount once simState is ready
   useEffect(() => {
     if (!surgeTower && simState?.simulation_id) {
       api
@@ -129,183 +122,170 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
 
   return (
     <div className="space-y-5">
-      {/* Top Operational KPI Strip */}
-      <div className="grid grid-cols-6 gap-3">
-        <div className="bg-noc-surface border border-noc-border rounded-lg p-3 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-mono">
-            <span>NETWORK CELLS</span>
-            <Layers className="w-3.5 h-3.5 text-noc-cyan" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono text-slate-100">
-              {cells.length || 100}
-            </span>
-            <span className="text-[10px] text-emerald-400 font-mono">
-              {summary?.active_cells || 100} ACTIVE
-            </span>
-          </div>
-          <div className="mt-1 flex items-center justify-between">
-            <Badge type="SYNTHETIC" />
-            <span className="text-[9px] text-slate-500 font-mono">100% COVERAGE</span>
-          </div>
-        </div>
-
-        <div className="bg-noc-surface border border-noc-border rounded-lg p-3 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-mono">
-            <span>CELLS AT RISK</span>
-            <AlertTriangle className="w-3.5 h-3.5 text-noc-amber" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono text-noc-amber">
-              {summary?.congested_cells ?? (riskCells.length || 0)}
-            </span>
-            <span className="text-[10px] text-noc-amber font-mono">&gt;70% UTIL</span>
-          </div>
-          <div className="mt-1 flex items-center justify-between">
-            <Badge type="MODEL_PREDICTION" />
-            <span className="text-[9px] text-slate-400 font-mono">15m HORIZON</span>
-          </div>
-        </div>
-
-        <div className="bg-noc-surface border border-noc-border rounded-lg p-3 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-mono">
-            <span>TOTAL DEMAND</span>
-            <TrendingUp className="w-3.5 h-3.5 text-noc-cyan" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono text-slate-100">
-              {(summary?.total_demand_mbps || 0).toFixed(0)}
-            </span>
-            <span className="text-xs text-slate-400 font-mono">Mbps</span>
-          </div>
-          <div className="mt-1 flex items-center justify-between">
-            <Badge type="SYNTHETIC" />
-            <span className="text-[9px] text-slate-400 font-mono">
-              QUEUED: {(summary?.total_queued_mbps || 0).toFixed(0)}M
-            </span>
-          </div>
-        </div>
-
-        <div className="bg-noc-surface border border-noc-border rounded-lg p-3 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-mono">
-            <span>MEAN LATENCY</span>
-            <Zap className="w-3.5 h-3.5 text-emerald-400" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono text-slate-100">
-              {(summary?.mean_simulated_latency_ms || 18.5).toFixed(1)}
-            </span>
-            <span className="text-xs text-slate-400 font-mono">ms</span>
-          </div>
-          <div className="mt-1 flex items-center justify-between">
-            <Badge type="SYNTHETIC" />
-            <span className="text-[9px] text-emerald-400 font-mono">SLA &lt; 45ms</span>
-          </div>
-        </div>
-
-        <div className="bg-noc-surface border border-noc-border rounded-lg p-3 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-mono">
-            <span>ACTIVE EVENT</span>
-            <Calendar className="w-3.5 h-3.5 text-noc-cyan" />
-          </div>
-          <div className="mt-2">
-            <div className="text-sm font-semibold text-slate-100 truncate" title={activeEvent?.name || 'Palace Grounds Concert'}>
-              {activeEvent ? activeEvent.name.substring(0, 18) : 'Palace Grounds'}
-            </div>
-            <div className="text-[10px] text-noc-cyan font-mono truncate">
-              {activeEvent?.venue_name || 'Palace Grounds'}
-            </div>
-          </div>
-          <div className="mt-1 flex items-center justify-between">
-            <Badge type="PUBLIC_SOURCE" label="DEMO EVENT" />
-            <span className="text-[9px] text-noc-cyan font-mono">
-              {activeEvent?.verification_status || 'SEEDED'}
-            </span>
-          </div>
-        </div>
-
-        <div className="bg-noc-surface border border-noc-border rounded-lg p-3 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-mono">
-            <span>TWINNODE STATUS</span>
-            <Cpu className="w-3.5 h-3.5 text-emerald-400" />
-          </div>
-          <div className="mt-2 flex items-center gap-2">
-            <div className={`w-2.5 h-2.5 rounded-full ${junaidNode?.is_online ? 'bg-emerald-400' : 'bg-slate-500'}`} />
-            <span className="text-sm font-bold font-mono text-slate-100">
-              {junaidNode?.state || 'STANDBY'}
-            </span>
-          </div>
-          <div className="mt-1 flex items-center justify-between">
-            <Badge type="PHYSICAL_HOST" />
-            <span className="text-[9px] text-slate-400 font-mono">
-              CPU: {tanishNode?.latest_host_telemetry?.cpu_pct?.toFixed(0) || 12}%
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Real-Time Live Scraper & Surge Prediction Control Banner */}
-      <div className="bg-gradient-to-r from-noc-surface via-noc-card to-noc-surface border border-noc-cyan/40 rounded-lg p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 shadow-[0_0_20px_rgba(6,182,212,0.1)]">
-        <div className="space-y-1">
+      {/* Page Action & Scan Summary Row */}
+      <div className="bg-white border border-slate-200 rounded-xl px-5 py-3.5 shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+        <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
-            <span className="text-xs font-mono font-bold text-noc-cyan tracking-wider">
-              REAL-TIME BENGALURU EVENT SCRAPER & CELLULAR SURGE PREDICTOR
-            </span>
-            <Badge type="PUBLIC_SOURCE" label="LIVE RSS STREAM" />
-            <Badge type="SYNTHETIC" label="AI GEOCODER" />
+            <h2 className="text-sm font-semibold text-slate-900">
+              Bengaluru Event Surge &amp; Cell Overview
+            </h2>
+            <Badge type="PUBLIC_SOURCE" label="Live RSS Stream" />
           </div>
-          <p className="text-xs font-mono text-slate-300">
+          <p className="text-xs text-slate-500 mt-0.5 truncate max-w-3xl">
             {scanMessage ||
-              'Scrapes live Bengaluru news & ticket feeds, geocodes crowd venue coordinates, detects cell tower overload, and plans load-splitting.'}
+              'Monitors live Bengaluru news & ticket feeds, geocodes crowd venues, detects tower overload, and prepares load-splitting.'}
           </p>
         </div>
 
-        <div className="flex items-center gap-2 font-mono text-xs w-full md:w-auto justify-end">
-          {/* View Mode Toggle */}
-          <div className="flex bg-noc-bg rounded p-0.5 border border-noc-border">
+        <div className="flex items-center gap-2.5 flex-shrink-0 w-full md:w-auto justify-end">
+          {/* Segmented View Mode Toggle */}
+          <div className="inline-flex bg-slate-100 rounded-lg p-0.5 border border-slate-200/80">
             <button
               onClick={() => setViewMode('MAP')}
-              className={`px-3 py-1.5 rounded text-[11px] font-bold flex items-center gap-1.5 transition-colors ${
+              className={`px-3 py-1.5 rounded-md text-xs flex items-center gap-1.5 transition-colors ${
                 viewMode === 'MAP'
-                  ? 'bg-noc-cyan text-noc-bg'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-white text-slate-900 font-medium shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               <Compass className="w-3.5 h-3.5" />
-              <span>Bangalore NOC Map</span>
+              <span>Map</span>
             </button>
             <button
               onClick={() => setViewMode('GRID')}
-              className={`px-3 py-1.5 rounded text-[11px] font-bold flex items-center gap-1.5 transition-colors ${
+              className={`px-3 py-1.5 rounded-md text-xs flex items-center gap-1.5 transition-colors ${
                 viewMode === 'GRID'
-                  ? 'bg-noc-cyan text-noc-bg'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-white text-slate-900 font-medium shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               <Layers className="w-3.5 h-3.5" />
-              <span>10x10 Grid</span>
+              <span>10×10 Grid</span>
             </button>
           </div>
 
-          {/* Trigger Scan Button */}
+          {/* Primary Scan Action */}
           <button
             onClick={handleRealtimeScan}
             disabled={isScanning}
-            className="px-3.5 py-1.5 bg-red-950 border border-red-500 hover:bg-red-900 text-red-200 rounded text-xs font-bold font-mono flex items-center gap-2 transition disabled:opacity-50 shadow-[0_0_12px_rgba(239,68,68,0.3)]"
+            className="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium shadow-sm flex items-center gap-1.5 transition-colors disabled:opacity-50"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-red-400 ${isScanning ? 'animate-spin' : ''}`} />
-            <span>{isScanning ? 'Scraping Live...' : 'Run Real-Time Scan'}</span>
+            <RefreshCw className={`w-3.5 h-3.5 ${isScanning ? 'animate-spin' : ''}`} />
+            <span>{isScanning ? 'Scanning Live...' : 'Run Real-Time Scan'}</span>
           </button>
+        </div>
+      </div>
+
+      {/* Top Operational KPI Strip */}
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-card flex flex-col justify-between">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Network Cells</span>
+            <Layers className="w-4 h-4 text-slate-400" />
+          </div>
+          <div className="mt-2 flex items-baseline gap-2">
+            <span className="text-2xl font-semibold font-mono tabular-nums text-slate-900">
+              {cells.length || 100}
+            </span>
+            <span className="text-xs font-medium text-emerald-600">
+              {summary?.active_cells || 100} active
+            </span>
+          </div>
+          <div className="mt-1 text-[11px] text-slate-400">100% synthetic coverage</div>
+        </div>
+
+        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-card flex flex-col justify-between">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Cells at Risk</span>
+            <AlertTriangle className="w-4 h-4 text-amber-500" />
+          </div>
+          <div className="mt-2 flex items-baseline gap-2">
+            <span className="text-2xl font-semibold font-mono tabular-nums text-amber-600">
+              {summary?.congested_cells ?? (riskCells.length || 0)}
+            </span>
+            <span className="text-xs text-slate-500">&gt;70% util</span>
+          </div>
+          <div className="mt-1 text-[11px] text-slate-400">15m forecast horizon</div>
+        </div>
+
+        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-card flex flex-col justify-between">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Total Demand</span>
+            <TrendingUp className="w-4 h-4 text-blue-600" />
+          </div>
+          <div className="mt-2 flex items-baseline gap-1.5">
+            <span className="text-2xl font-semibold font-mono tabular-nums text-slate-900">
+              {(summary?.total_demand_mbps || 0).toFixed(0)}
+            </span>
+            <span className="text-xs text-slate-500">Mbps</span>
+          </div>
+          <div className="mt-1 text-[11px] text-slate-400 font-mono tabular-nums">
+            Queued: {(summary?.total_queued_mbps || 0).toFixed(0)} Mbps
+          </div>
+        </div>
+
+        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-card flex flex-col justify-between">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Mean Latency</span>
+            <Zap className="w-4 h-4 text-emerald-600" />
+          </div>
+          <div className="mt-2 flex items-baseline gap-1.5">
+            <span className="text-2xl font-semibold font-mono tabular-nums text-slate-900">
+              {(summary?.mean_simulated_latency_ms || 18.5).toFixed(1)}
+            </span>
+            <span className="text-xs text-slate-500">ms</span>
+          </div>
+          <div className="mt-1 text-[11px] text-emerald-600 font-medium">SLA target &lt; 45 ms</div>
+        </div>
+
+        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-card flex flex-col justify-between">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Active Event</span>
+            <Calendar className="w-4 h-4 text-slate-400" />
+          </div>
+          <div className="mt-2">
+            <div
+              className="text-sm font-semibold text-slate-900 truncate"
+              title={activeEvent?.name || 'Palace Grounds Concert'}
+            >
+              {activeEvent ? activeEvent.name.substring(0, 22) : 'Palace Grounds'}
+            </div>
+            <div className="text-xs text-blue-600 truncate mt-0.5">
+              {activeEvent?.venue_name || 'Palace Grounds'}
+            </div>
+          </div>
+          <div className="mt-1 text-[11px] text-slate-400">
+            Status: {activeEvent?.verification_status || 'Seeded'}
+          </div>
+        </div>
+
+        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-card flex flex-col justify-between">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>TwinNode Status</span>
+            <Cpu className="w-4 h-4 text-slate-400" />
+          </div>
+          <div className="mt-2 flex items-center gap-2">
+            <span
+              className={`w-2 h-2 rounded-full ${
+                junaidNode?.is_online ? 'bg-emerald-500' : 'bg-slate-400'
+              }`}
+            />
+            <span className="text-sm font-semibold font-mono text-slate-900">
+              {junaidNode?.state || 'STANDBY'}
+            </span>
+          </div>
+          <div className="mt-1 text-[11px] text-slate-400 font-mono tabular-nums">
+            Host CPU: {tanishNode?.latest_host_telemetry?.cpu_pct?.toFixed(0) || 12}%
+          </div>
         </div>
       </div>
 
       {/* Main Geographic Topology or Abstract Grid */}
       {viewMode === 'MAP' ? (
         <div className="space-y-5">
-          <div className="grid grid-cols-12 gap-5">
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
             {/* Left 8-col: Bangalore Leaflet Map */}
-            <div className="col-span-8">
+            <div className="xl:col-span-8">
               <BangaloreGeoMap
                 cells={cells}
                 surgeTower={surgeTower}
@@ -326,69 +306,71 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
             </div>
 
             {/* Right 4-col: Live Event Profile & Top Risk Cells */}
-            <div className="col-span-4 space-y-4">
+            <div className="xl:col-span-4 space-y-5">
               {/* Active Scraped Event Card */}
-              <div className="bg-noc-surface border border-noc-border rounded-lg p-4">
-                <div className="flex items-center justify-between pb-3 border-b border-noc-border">
+              <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-card">
+                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                   <div className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-noc-cyan" />
-                    <span className="text-xs font-semibold text-slate-200">Real-Time Extracted Event</span>
+                    <Calendar className="w-4 h-4 text-slate-400" />
+                    <h3 className="text-sm font-semibold text-slate-900">Real-Time Extracted Event</h3>
                   </div>
-                  <Badge type="PUBLIC_SOURCE" label="SCRAPED TODAY" />
+                  <Badge type="PUBLIC_SOURCE" label="Scraped Today" />
                 </div>
 
-                <div className="mt-3 space-y-2.5">
+                <div className="mt-3.5 space-y-3">
                   <div>
-                    <div className="text-sm font-bold text-slate-100">
+                    <div className="text-sm font-semibold text-slate-900">
                       {justification?.spike_reason || activeEvent?.name || 'Palace Grounds Jatre & Concert'}
                     </div>
-                    <div className="text-xs text-noc-cyan font-mono mt-0.5">
-                      Locality: {justification?.locality || 'Palace Grounds (Jayamahal / Sadashivanagar)'}
+                    <div className="text-xs text-blue-600 mt-0.5">
+                      {justification?.locality || 'Palace Grounds (Jayamahal / Sadashivanagar)'}
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 text-xs font-mono bg-noc-card/60 p-2.5 rounded border border-noc-border/60">
+                  <div className="grid grid-cols-2 gap-3 text-xs bg-slate-50 p-3 rounded-lg border border-slate-200/80">
                     <div>
-                      <span className="text-slate-500 block text-[10px]">EST. ATTENDANCE:</span>
-                      <span className="text-slate-200 font-semibold">
+                      <span className="text-slate-500 block text-[11px]">Est. attendance</span>
+                      <span className="text-slate-900 font-semibold font-mono tabular-nums text-sm">
                         ~{(justification?.estimated_attendees || 32000).toLocaleString()}
                       </span>
                     </div>
                     <div>
-                      <span className="text-slate-500 block text-[10px]">PEAK UPLIFT:</span>
-                      <span className="text-purple-300 font-semibold">
+                      <span className="text-slate-500 block text-[11px]">Peak uplift</span>
+                      <span className="text-violet-700 font-semibold font-mono tabular-nums text-sm">
                         +{justification?.traffic_breakdown?.surge_uplift_mbps ?? 580} Mbps
                       </span>
                     </div>
                   </div>
 
-                  <div className="text-[11px] text-slate-400 leading-relaxed font-mono">
-                    Scraped from live RSS feeds and geocoded directly to Bengaluru cell cluster. Triggers automatic load redistribution to neighboring donor towers.
-                  </div>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    Scraped from live RSS feeds and geocoded directly to the Bengaluru cell cluster. Triggers automatic load redistribution to neighboring donor towers.
+                  </p>
 
                   <button
                     onClick={() => onSelectScreen('eventsense')}
-                    className="w-full py-2 bg-noc-card hover:bg-noc-hover border border-noc-border rounded text-xs font-mono font-medium text-noc-cyan flex items-center justify-center gap-1.5 transition"
+                    className="w-full py-2 px-3 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 flex items-center justify-center gap-1.5 transition-colors"
                   >
-                    <span>Inspect Raw Evidence & Articles</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
+                    <span>Inspect Raw Evidence &amp; Articles</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
                   </button>
                 </div>
               </div>
 
               {/* Top Risk Cells Panel */}
-              <div className="bg-noc-surface border border-noc-border rounded-lg p-4">
-                <div className="flex items-center justify-between pb-3 border-b border-noc-border">
+              <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-card">
+                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                   <div className="flex items-center gap-2">
-                    <AlertTriangle className="w-4 h-4 text-noc-amber" />
-                    <span className="text-xs font-semibold text-slate-200">Cells Requiring Action</span>
+                    <AlertTriangle className="w-4 h-4 text-amber-500" />
+                    <h3 className="text-sm font-semibold text-slate-900">Cells Requiring Action</h3>
                   </div>
-                  <Badge type="MODEL_PREDICTION" />
+                  <span className="text-xs font-mono text-slate-500 tabular-nums">
+                    {riskCells.length} flagged
+                  </span>
                 </div>
 
-                <div className="mt-3 space-y-2 max-h-[190px] overflow-y-auto">
+                <div className="mt-2 divide-y divide-slate-100 max-h-[210px] overflow-y-auto">
                   {riskCells.length === 0 ? (
-                    <div className="text-xs text-slate-500 font-mono py-4 text-center">
+                    <div className="text-xs text-slate-500 py-6 text-center">
                       All 100 cells operating within normal thresholds (&lt;70% util).
                     </div>
                   ) : (
@@ -401,17 +383,19 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
                             onSelectCell(rc.cell_id);
                             onSelectScreen('prediction');
                           }}
-                          className="flex items-center justify-between p-2 rounded bg-noc-card/70 hover:bg-noc-hover border border-noc-border/50 cursor-pointer transition text-xs font-mono"
+                          className="flex items-center justify-between py-2.5 px-2 -mx-2 rounded-lg hover:bg-slate-50 cursor-pointer transition-colors text-xs"
                         >
                           <div>
-                            <div className="font-semibold text-slate-200">{rc.cell_id}</div>
-                            <div className="text-[10px] text-slate-400">
+                            <div className="font-mono font-semibold text-slate-900">{rc.cell_id}</div>
+                            <div className="text-[11px] text-slate-500 font-mono tabular-nums">
                               Latency: {(rc.simulated_latency_ms ?? 15.0).toFixed(1)} ms
                             </div>
                           </div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-slate-100 font-bold">{(rc.utilisation_pct ?? 50.0).toFixed(0)}%</span>
-                            <Badge type={bandType} label={bandType} />
+                          <div className="flex items-center gap-2.5">
+                            <span className="text-slate-900 font-mono font-semibold tabular-nums">
+                              {(rc.utilisation_pct ?? 50.0).toFixed(0)}%
+                            </span>
+                            <Badge type={bandType} />
                           </div>
                         </div>
                       );
@@ -421,7 +405,7 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
 
                 <button
                   onClick={() => onSelectScreen('prediction')}
-                  className="mt-3 w-full py-2 bg-gradient-to-r from-cyan-950 to-teal-950 hover:from-cyan-900 hover:to-teal-900 border border-cyan-700/60 rounded text-xs font-mono font-medium text-cyan-200 flex items-center justify-center gap-1.5 transition shadow"
+                  className="mt-3 w-full py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium shadow-sm flex items-center justify-center gap-1.5 transition-colors"
                 >
                   <span>Review Mitigation Plan</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
@@ -443,62 +427,71 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
         </div>
       ) : (
         /* Abstract 10x10 Matrix Grid View */
-        <div className="grid grid-cols-12 gap-5">
-          {/* Left Column: Geographic/Grid Topology Overview */}
-          <div className="col-span-8 bg-noc-surface border border-noc-border rounded-lg flex flex-col overflow-hidden">
-            <div className="px-4 py-3 border-b border-noc-border flex items-center justify-between bg-noc-card/40">
-              <div className="flex items-center gap-2">
-                <Radio className="w-4 h-4 text-noc-cyan" />
-                <span className="text-xs font-semibold text-slate-200">
-                  Bengaluru 100-Cell Network Grid & Event Footprint
-                </span>
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+          {/* Left Column: Grid Topology Overview */}
+          <div className="xl:col-span-8 bg-white border border-slate-200 rounded-xl shadow-card flex flex-col overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <h3 className="text-sm font-semibold text-slate-900">
+                  Bengaluru 100-Cell Network Grid &amp; Event Footprint
+                </h3>
                 <Badge type="SYNTHETIC" />
               </div>
               <button
                 onClick={() => onSelectScreen('twin')}
-                className="text-xs font-mono text-noc-cyan hover:underline flex items-center gap-1"
+                className="text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline flex items-center gap-1"
               >
-                <span>Interactive Cytoscape Topology</span>
+                <span>Interactive Topology</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </button>
             </div>
 
-            {/* Cell Matrix / Geo Visualization */}
-            <div className="p-4 flex-1 flex flex-col justify-between bg-[#070A10]">
-              <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-2">
-                <span>Coverage Area: 100 cells (Urban BLR-Central, North, East, South, West)</span>
-                <div className="flex items-center gap-3">
-                  <span className="flex items-center gap-1">
-                    <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block" /> &lt;70%
+            {/* Cell Matrix Visualization */}
+            <div className="p-5 flex-1 flex flex-col justify-between bg-slate-50/50 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                <span>Coverage: 100 cells (Urban BLR-Central, North, East, South, West)</span>
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-sm bg-emerald-200 border border-emerald-400 inline-block" />
+                    &lt;70%
                   </span>
-                  <span className="flex items-center gap-1">
-                    <span className="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block" /> 70-85%
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-sm bg-amber-200 border border-amber-400 inline-block" />
+                    70–85%
                   </span>
-                  <span className="flex items-center gap-1">
-                    <span className="w-2.5 h-2.5 rounded-sm bg-red-500 inline-block" /> &gt;85%
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-sm bg-red-200 border border-red-400 inline-block" />
+                    &gt;85%
                   </span>
-                  <span className="flex items-center gap-1">
-                    <span className="w-2.5 h-2.5 rounded-sm bg-purple-500 border border-purple-300 inline-block" /> Event Impact
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-sm bg-white ring-2 ring-blue-500 inline-block" />
+                    Event impact
                   </span>
                 </div>
               </div>
 
               {/* 10x10 Cell Grid Representation */}
-              <div className="grid grid-cols-10 gap-1.5 p-3 bg-noc-bg/80 border border-noc-border/60 rounded-lg">
+              <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5 p-3 bg-white border border-slate-200 rounded-xl">
                 {cells.map((cell) => {
                   const tel = telemetryByCell.get(cell.cell_id);
-                  const util = typeof tel?.utilisation_pct === 'number' ? tel.utilisation_pct : (cell.capacity_mbps > 800 ? 55 : 45);
-                  const isEventImpacted = (tel?.event_demand_mbps ?? 0) > 0 || cell.cell_id === surgeTower?.cell_id;
+                  const util =
+                    typeof tel?.utilisation_pct === 'number'
+                      ? tel.utilisation_pct
+                      : cell.capacity_mbps > 800
+                      ? 55
+                      : 45;
+                  const isEventImpacted =
+                    (tel?.event_demand_mbps ?? 0) > 0 || cell.cell_id === surgeTower?.cell_id;
 
-                  let cellBg = 'bg-emerald-950/70 border-emerald-700/60 text-emerald-300';
+                  let cellBg = 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100';
                   if (util >= 85) {
-                    cellBg = 'bg-red-950/90 border-red-500 text-red-200 animate-pulse';
+                    cellBg = 'bg-red-50 border-red-300 text-red-800 hover:bg-red-100';
                   } else if (util >= 70) {
-                    cellBg = 'bg-amber-950/80 border-amber-600/80 text-amber-200';
+                    cellBg = 'bg-amber-50 border-amber-300 text-amber-900 hover:bg-amber-100';
                   }
 
                   if (isEventImpacted) {
-                    cellBg += ' ring-1 ring-purple-400/80';
+                    cellBg += ' ring-2 ring-blue-500';
                   }
 
                   return (
@@ -508,96 +501,104 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
                         onSelectCell(cell.cell_id);
                         onSelectScreen('twin');
                       }}
-                      className={`h-9 rounded flex flex-col items-center justify-center p-1 text-[10px] font-mono border transition hover:scale-105 ${cellBg}`}
-                      title={`${cell.cell_id} (${cell.region})\nCap: ${cell.capacity_mbps} Mbps\nUtil: ${util.toFixed(1)}%\nCrit: ${cell.criticality}`}
+                      className={`h-10 rounded-md flex flex-col items-center justify-center p-1 text-[10px] font-mono border transition-colors ${cellBg}`}
+                      title={`${cell.cell_id} (${cell.region})\nCap: ${cell.capacity_mbps} Mbps\nUtil: ${util.toFixed(
+                        1
+                      )}%\nCrit: ${cell.criticality}`}
                     >
                       <span className="font-semibold text-[9px] truncate max-w-full">
                         {cell.cell_id.replace('CELL-BLR-', '#')}
                       </span>
-                      <span className="text-[8px] opacity-80">{util.toFixed(0)}%</span>
+                      <span className="text-[9px] opacity-80 tabular-nums">{util.toFixed(0)}%</span>
                     </button>
                   );
                 })}
               </div>
 
-              <div className="mt-3 flex items-center justify-between text-[11px] font-mono text-slate-400 bg-noc-surface/60 p-2 rounded border border-noc-border/40">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 bg-white px-3.5 py-2.5 rounded-lg border border-slate-200">
                 <div className="flex items-center gap-2">
-                  <MapPin className="w-3.5 h-3.5 text-noc-cyan" />
+                  <MapPin className="w-3.5 h-3.5 text-slate-400" />
                   <span>
-                    {activeEvent?.venue_name || justification?.locality || 'Palace Grounds'} Epicentre:{' '}
-                    {(activeEvent?.latitude ?? surgeTower?.lat ?? 13.0067).toFixed(4)}° N,{' '}
-                    {(activeEvent?.longitude ?? surgeTower?.lon ?? 77.5855).toFixed(4)}° E (Radius: 3.0 km)
+                    {activeEvent?.venue_name || justification?.locality || 'Palace Grounds'} epicenter:{' '}
+                    <span className="font-mono text-slate-800">
+                      {(activeEvent?.latitude ?? surgeTower?.lat ?? 13.0067).toFixed(4)}° N,{' '}
+                      {(activeEvent?.longitude ?? surgeTower?.lon ?? 77.5855).toFixed(4)}° E
+                    </span>{' '}
+                    (3.0 km radius)
                   </span>
                 </div>
-                <span className="text-purple-300">
-                  Cells impacted: {telemetry.filter((t) => t.event_demand_mbps > 0 || t.cell_id === surgeTower?.cell_id).length} cluster cells
+                <span className="text-blue-600 font-medium font-mono tabular-nums">
+                  {telemetry.filter((t) => t.event_demand_mbps > 0 || t.cell_id === surgeTower?.cell_id).length} cluster cells impacted
                 </span>
               </div>
             </div>
           </div>
 
           {/* Right Column: Active Event Profile & Risk Queue */}
-          <div className="col-span-4 space-y-4">
-            <div className="bg-noc-surface border border-noc-border rounded-lg p-4">
-              <div className="flex items-center justify-between pb-3 border-b border-noc-border">
+          <div className="xl:col-span-4 space-y-5">
+            <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-card">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-noc-cyan" />
-                  <span className="text-xs font-semibold text-slate-200">Active Public Event</span>
+                  <Calendar className="w-4 h-4 text-slate-400" />
+                  <h3 className="text-sm font-semibold text-slate-900">Active Public Event</h3>
                 </div>
-                <Badge type="PUBLIC_SOURCE" label={activeEvent?.verification_status || 'DEMO SCENARIO'} />
+                <Badge type="PUBLIC_SOURCE" label={activeEvent?.verification_status || 'Demo Scenario'} />
               </div>
 
-              <div className="mt-3 space-y-2.5">
+              <div className="mt-3.5 space-y-3">
                 <div>
-                  <div className="text-sm font-bold text-slate-100">
-                    {activeEvent?.name || 'Palace Grounds Concert — DEMO SCENARIO'}
+                  <div className="text-sm font-semibold text-slate-900">
+                    {activeEvent?.name || 'Palace Grounds Concert — Demo Scenario'}
                   </div>
-                  <div className="text-xs text-noc-cyan font-mono mt-0.5">
-                    Venue: {activeEvent?.venue_name || 'Palace Grounds, Bengaluru'}
+                  <div className="text-xs text-blue-600 mt-0.5">
+                    {activeEvent?.venue_name || 'Palace Grounds, Bengaluru'}
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 text-xs font-mono bg-noc-card/60 p-2.5 rounded border border-noc-border/60">
+                <div className="grid grid-cols-2 gap-3 text-xs bg-slate-50 p-3 rounded-lg border border-slate-200/80">
                   <div>
-                    <span className="text-slate-500 block text-[10px]">ATTENDANCE:</span>
-                    <span className="text-slate-200 font-semibold">
-                      {activeEvent?.attendance_high ? `${activeEvent.attendance_high.toLocaleString()} est.` : '25,000 (Scenario)'}
+                    <span className="text-slate-500 block text-[11px]">Attendance</span>
+                    <span className="text-slate-900 font-semibold font-mono tabular-nums">
+                      {activeEvent?.attendance_high
+                        ? `${activeEvent.attendance_high.toLocaleString()} est.`
+                        : '25,000 (Scenario)'}
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-500 block text-[10px]">DEMAND UPLIFT:</span>
-                    <span className="text-purple-300 font-semibold">+1.8x Peak Surge</span>
+                    <span className="text-slate-500 block text-[11px]">Demand uplift</span>
+                    <span className="text-violet-700 font-semibold font-mono">+1.8x Peak Surge</span>
                   </div>
                 </div>
 
-                <div className="text-[11px] text-slate-400 leading-relaxed">
-                  Extracted from public news sources and verified against known Palace Grounds capacity.
-                  Triggering demand surge on neighbouring cells.
-                </div>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Extracted from public news sources and calibrated against known Palace Grounds capacity, triggering demand surge on neighboring cells.
+                </p>
 
                 <button
                   onClick={() => onSelectScreen('eventsense')}
-                  className="w-full py-2 bg-noc-card hover:bg-noc-hover border border-noc-border rounded text-xs font-mono font-medium text-noc-cyan flex items-center justify-center gap-1.5 transition"
+                  className="w-full py-2 px-3 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 flex items-center justify-center gap-1.5 transition-colors"
                 >
-                  <span>View Event Evidence & Impact</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
+                  <span>View Event Evidence &amp; Impact</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
                 </button>
               </div>
             </div>
 
             {/* Top Risk Cells Panel */}
-            <div className="bg-noc-surface border border-noc-border rounded-lg p-4">
-              <div className="flex items-center justify-between pb-3 border-b border-noc-border">
+            <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-card">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div className="flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 text-noc-amber" />
-                  <span className="text-xs font-semibold text-slate-200">Cells Requiring Action</span>
+                  <AlertTriangle className="w-4 h-4 text-amber-500" />
+                  <h3 className="text-sm font-semibold text-slate-900">Cells Requiring Action</h3>
                 </div>
-                <Badge type="MODEL_PREDICTION" />
+                <span className="text-xs font-mono text-slate-500 tabular-nums">
+                  {riskCells.length} flagged
+                </span>
               </div>
 
-              <div className="mt-3 space-y-2 max-h-[220px] overflow-y-auto">
+              <div className="mt-2 divide-y divide-slate-100 max-h-[220px] overflow-y-auto">
                 {riskCells.length === 0 ? (
-                  <div className="text-xs text-slate-500 font-mono py-4 text-center">
+                  <div className="text-xs text-slate-500 py-6 text-center">
                     All 100 cells operating within normal thresholds (&lt;70% util).
                   </div>
                 ) : (
@@ -610,17 +611,19 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
                           onSelectCell(rc.cell_id);
                           onSelectScreen('prediction');
                         }}
-                        className="flex items-center justify-between p-2 rounded bg-noc-card/70 hover:bg-noc-hover border border-noc-border/50 cursor-pointer transition text-xs font-mono"
+                        className="flex items-center justify-between py-2.5 px-2 -mx-2 rounded-lg hover:bg-slate-50 cursor-pointer transition-colors text-xs"
                       >
                         <div>
-                          <div className="font-semibold text-slate-200">{rc.cell_id}</div>
-                          <div className="text-[10px] text-slate-400">
+                          <div className="font-mono font-semibold text-slate-900">{rc.cell_id}</div>
+                          <div className="text-[11px] text-slate-500 font-mono tabular-nums">
                             Latency: {(rc.simulated_latency_ms ?? 15.0).toFixed(1)} ms
                           </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-slate-100 font-bold">{(rc.utilisation_pct ?? 50.0).toFixed(0)}%</span>
-                          <Badge type={bandType} label={bandType} />
+                        <div className="flex items-center gap-2.5">
+                          <span className="text-slate-900 font-mono font-semibold tabular-nums">
+                            {(rc.utilisation_pct ?? 50.0).toFixed(0)}%
+                          </span>
+                          <Badge type={bandType} />
                         </div>
                       </div>
                     );
@@ -630,7 +633,7 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
 
               <button
                 onClick={() => onSelectScreen('prediction')}
-                className="mt-3 w-full py-2 bg-gradient-to-r from-cyan-950 to-teal-950 hover:from-cyan-900 hover:to-teal-900 border border-cyan-700/60 rounded text-xs font-mono font-medium text-cyan-200 flex items-center justify-center gap-1.5 transition shadow"
+                className="mt-3 w-full py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium shadow-sm flex items-center justify-center gap-1.5 transition-colors"
               >
                 <span>Review Mitigation Plan</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />

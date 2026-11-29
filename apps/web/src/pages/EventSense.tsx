@@ -1,20 +1,14 @@
 import React, { useState } from 'react';
 import {
-  AlertCircle,
   Calendar,
-  CheckCircle2,
-  Clock,
   Compass,
   ExternalLink,
   FileText,
-  Filter,
   Globe,
   MapPin,
-  RefreshCw,
   Rss,
   Search,
-  Sparkles,
-  Users,
+  X,
 } from 'lucide-react';
 import { Badge } from '../components/common/Badge';
 import { api } from '../services/api';
@@ -177,115 +171,127 @@ export const EventSense: React.FC<EventSenseProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Top Provider Ingestion Status Chips */}
-      <div className="grid grid-cols-3 gap-3">
-        <div className="bg-noc-surface border border-noc-border rounded-lg p-3 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <Globe className="w-4 h-4 text-noc-cyan" />
-            <div>
-              <div className="text-xs font-semibold text-slate-200">GDELT & TICKETING</div>
-              <div className="text-[10px] text-slate-400 font-mono">
-                {registrySources.length > 0 ? `${healthyGdeltTicketCount} public connectors active` : 'News & Ticketing Discovery'}
+      {/* Top Provider Ingestion Status Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-card flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0">
+              <Globe className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs font-semibold text-slate-900">GDELT &amp; Ticketing</div>
+              <div className="text-[11px] text-slate-500 truncate">
+                {registrySources.length > 0 ? `${healthyGdeltTicketCount} public connectors active` : 'News & ticketing discovery'}
               </div>
             </div>
           </div>
-          <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-emerald-950 border border-emerald-700/60 text-emerald-400">
-            ONLINE ({healthyGdeltTicketCount || 4})
+          <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 whitespace-nowrap">
+            Online ({healthyGdeltTicketCount || 4})
           </span>
         </div>
 
-        <div className="bg-noc-surface border border-noc-border rounded-lg p-3 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <Rss className="w-4 h-4 text-noc-amber" />
-            <div>
-              <div className="text-xs font-semibold text-slate-200">BENGALURU RSS FEEDS</div>
-              <div className="text-[10px] text-slate-400 font-mono">
-                {registrySources.length > 0 ? `${healthyNewsCount} regional news feeds ready` : 'Configured Feeds via Feedparser'}
+        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-card flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0">
+              <Rss className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs font-semibold text-slate-900">Bengaluru RSS Feeds</div>
+              <div className="text-[11px] text-slate-500 truncate">
+                {registrySources.length > 0 ? `${healthyNewsCount} regional news feeds ready` : 'Configured feeds via Feedparser'}
               </div>
             </div>
           </div>
-          <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-cyan-950 border border-cyan-700/60 text-cyan-300">
-            ACTIVE ({healthyNewsCount || 5})
+          <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 whitespace-nowrap">
+            Active ({healthyNewsCount || 5})
           </span>
         </div>
 
-        <div className="bg-noc-surface border border-noc-border rounded-lg p-3 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <FileText className="w-4 h-4 text-noc-teal" />
-            <div>
-              <div className="text-xs font-semibold text-slate-200">SOCIAL & CRAWL4AI</div>
-              <div className="text-[10px] text-slate-400 font-mono">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-card flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0">
+              <FileText className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs font-semibold text-slate-900">Social &amp; Crawl4AI</div>
+              <div className="text-[11px] text-slate-500 truncate">
                 {socialTotalCount > 0
                   ? `${socialHealthyCount}/${socialTotalCount} OAuth active · Schema.org ready`
-                  : 'Schema.org JSON-LD (Robots Enabled)'}
+                  : 'Schema.org JSON-LD (robots enabled)'}
               </div>
             </div>
           </div>
           <span
-            className={`text-[10px] font-mono font-semibold px-2 py-0.5 rounded border ${
+            className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full border whitespace-nowrap ${
               socialHealthyCount > 0
-                ? 'bg-emerald-950 border-emerald-700/60 text-emerald-400'
-                : 'bg-amber-950 border-amber-700/60 text-amber-300'
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                : 'bg-amber-50 border-amber-200 text-amber-700'
             }`}
           >
-            {socialHealthyCount > 0 ? `READY (${socialHealthyCount}/${socialTotalCount})` : 'OAUTH STANDBY'}
+            {socialHealthyCount > 0 ? `Ready (${socialHealthyCount}/${socialTotalCount})` : 'OAuth Standby'}
           </span>
         </div>
       </div>
 
       {/* Action Notification Banner */}
       {actionMessage && (
-        <div className="p-2.5 bg-noc-card border border-noc-border rounded text-xs font-mono text-noc-cyan flex items-center justify-between">
+        <div className="px-4 py-2.5 bg-blue-50/80 border border-blue-200/80 rounded-xl text-xs text-blue-900 flex items-center justify-between gap-3">
           <span>{actionMessage}</span>
-          <button onClick={() => setActionMessage(null)} className="text-slate-400 hover:text-slate-200 text-xs">
-            ✕
+          <button
+            onClick={() => setActionMessage(null)}
+            className="text-blue-600 hover:text-blue-800 p-0.5 rounded"
+            aria-label="Dismiss notice"
+          >
+            <X className="w-3.5 h-3.5" />
           </button>
         </div>
       )}
 
       {/* Main Split-Screen Workspace */}
-      <div className="grid grid-cols-12 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left Column: Discovered / Seeded Events List */}
-        <div className="col-span-4 bg-noc-surface border border-noc-border rounded-lg flex flex-col h-[650px] overflow-hidden">
-          <div className="p-3 border-b border-noc-border flex items-center justify-between bg-noc-card/40">
+        <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl shadow-card flex flex-col h-[560px] lg:h-[calc(100vh-14.5rem)] min-h-[540px] overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-noc-cyan" />
-              <span className="text-xs font-semibold text-slate-200">Events ({events.length})</span>
+              <Calendar className="w-4 h-4 text-slate-400" />
+              <h3 className="text-sm font-semibold text-slate-900">
+                Events <span className="text-slate-400 font-mono font-normal">({events.length})</span>
+              </h3>
             </div>
             <button
               onClick={handleDiscover}
               disabled={isDiscovering}
-              className="flex items-center gap-1 px-2.5 py-1 bg-noc-cyan/20 hover:bg-noc-cyan/30 border border-noc-cyan/50 text-[11px] font-mono font-medium text-noc-cyan rounded transition disabled:opacity-50"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg shadow-sm transition-colors disabled:opacity-50"
             >
-              <Search className={`w-3 h-3 ${isDiscovering ? 'animate-spin' : ''}`} />
-              <span>Discover</span>
+              <Search className={`w-3.5 h-3.5 ${isDiscovering ? 'animate-spin' : ''}`} />
+              <span>{isDiscovering ? 'Discovering...' : 'Discover'}</span>
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-2 space-y-2">
+          <div className="flex-1 overflow-y-auto p-2.5 space-y-2">
             {events.map((ev) => {
               const isSelected = selectedEvent?.event_id === ev.event_id;
               return (
                 <div
                   key={ev.event_id}
                   onClick={() => onSelectEvent(ev)}
-                  className={`p-3 rounded-md border cursor-pointer transition ${
+                  className={`p-3.5 rounded-lg border cursor-pointer transition-colors ${
                     isSelected
-                      ? 'bg-noc-card border-noc-cyan/70 shadow-sm'
-                      : 'bg-noc-surface hover:bg-noc-hover border-noc-border/60'
+                      ? 'bg-blue-50/70 border-blue-200 shadow-sm'
+                      : 'bg-white hover:bg-slate-50 border-slate-200/80'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <span className="text-xs font-bold text-slate-100 line-clamp-1">{ev.name}</span>
+                    <span className="text-xs font-semibold text-slate-900 line-clamp-1">{ev.name}</span>
                     <Badge type="PUBLIC_SOURCE" label={ev.verification_status} />
                   </div>
-                  <div className="text-[11px] text-noc-cyan font-mono mt-1 flex items-center gap-1">
-                    <MapPin className="w-3 h-3 text-noc-cyan flex-shrink-0" />
+                  <div className="text-xs text-blue-600 mt-1 flex items-center gap-1">
+                    <MapPin className="w-3 h-3 flex-shrink-0" />
                     <span className="truncate">{ev.venue_name || 'Palace Grounds'}</span>
                   </div>
-                  <div className="mt-2 flex items-center justify-between text-[10px] font-mono text-slate-400">
-                    <span>Origin: {ev.event_origin}</span>
-                    <span>Status: {ev.status}</span>
+                  <div className="mt-2 flex items-center justify-between text-[11px] font-mono text-slate-500">
+                    <span>{ev.event_origin}</span>
+                    <span>{ev.status}</span>
                   </div>
                 </div>
               );
@@ -294,115 +300,122 @@ export const EventSense: React.FC<EventSenseProps> = ({
         </div>
 
         {/* Center Column: Selected Event Profile & Source Evidence */}
-        <div className="col-span-5 bg-noc-surface border border-noc-border rounded-lg flex flex-col h-[650px] overflow-hidden">
-          <div className="p-3 border-b border-noc-border flex items-center justify-between bg-noc-card/40">
-            <span className="text-xs font-semibold text-slate-200">Event Details & Source Evidence</span>
+        <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl shadow-card flex flex-col h-[560px] lg:h-[calc(100vh-14.5rem)] min-h-[540px] overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-slate-900">Event Details &amp; Evidence</h3>
             <div className="flex items-center gap-2">
               <button
                 onClick={handleCrawl}
                 disabled={isCrawling || sources.length === 0}
-                className="px-2.5 py-1 bg-noc-card hover:bg-noc-hover border border-noc-border text-[11px] font-mono text-slate-200 rounded transition disabled:opacity-40"
+                className="px-3 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700 rounded-lg transition-colors disabled:opacity-40"
               >
                 {isCrawling ? 'Crawling...' : 'Crawl Sources'}
               </button>
               <button
                 onClick={handleConfirm}
                 disabled={isConfirming || selectedEvent?.status === 'CONFIRMED'}
-                className="px-2.5 py-1 bg-emerald-950 hover:bg-emerald-900 border border-emerald-600/60 text-[11px] font-mono text-emerald-300 rounded transition disabled:opacity-40"
+                className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium rounded-lg shadow-sm transition-colors disabled:opacity-40"
               >
-                {selectedEvent?.status === 'CONFIRMED' ? 'Confirmed ✓' : 'Confirm Event'}
+                {selectedEvent?.status === 'CONFIRMED' ? 'Confirmed' : 'Confirm Event'}
               </button>
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          <div className="flex-1 overflow-y-auto p-5 space-y-5">
             {selectedEvent ? (
               <>
                 <div>
-                  <h3 className="text-base font-bold text-slate-100">{selectedEvent.name}</h3>
-                  <div className="text-xs text-noc-cyan font-mono mt-1 flex items-center gap-1.5">
+                  <h4 className="text-base font-semibold text-slate-900">{selectedEvent.name}</h4>
+                  <div className="text-xs text-blue-600 mt-1 flex items-center gap-1.5">
                     <MapPin className="w-3.5 h-3.5" />
                     <span>{selectedEvent.venue_name || 'Palace Grounds, Bengaluru'}</span>
                   </div>
                 </div>
 
                 {/* Evidence Metadata Grid */}
-                <div className="grid grid-cols-2 gap-2 text-xs font-mono bg-noc-card/60 p-3 rounded border border-noc-border">
+                <div className="grid grid-cols-2 gap-3 text-xs bg-slate-50 p-3.5 rounded-lg border border-slate-200/80">
                   <div>
-                    <span className="text-slate-500 text-[10px] block">VENUE COORDINATES:</span>
-                    <span className="text-slate-200">
-                      {selectedEvent.latitude ? `${selectedEvent.latitude.toFixed(4)}° N, ${selectedEvent.longitude?.toFixed(4)}° E` : '13.0067° N, 77.5855° E'}
+                    <span className="text-slate-500 text-[11px] block">Venue coordinates</span>
+                    <span className="text-slate-900 font-mono tabular-nums">
+                      {selectedEvent.latitude
+                        ? `${selectedEvent.latitude.toFixed(4)}° N, ${selectedEvent.longitude?.toFixed(4)}° E`
+                        : '13.0067° N, 77.5855° E'}
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-500 text-[10px] block">ATTENDANCE BASIS:</span>
-                    <span className="text-purple-300 font-semibold">{selectedEvent.attendance_basis}</span>
+                    <span className="text-slate-500 text-[11px] block">Attendance basis</span>
+                    <span className="text-violet-700 font-medium font-mono">{selectedEvent.attendance_basis}</span>
                   </div>
                   <div>
-                    <span className="text-slate-500 text-[10px] block">ATTENDANCE RANGE:</span>
-                    <span className="text-slate-200">
-                      {selectedEvent.attendance_low || 15000} - {selectedEvent.attendance_high || 25000}
+                    <span className="text-slate-500 text-[11px] block">Attendance range</span>
+                    <span className="text-slate-900 font-mono tabular-nums">
+                      {(selectedEvent.attendance_low || 15000).toLocaleString()} –{' '}
+                      {(selectedEvent.attendance_high || 25000).toLocaleString()}
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-500 text-[10px] block">INTENSITY MULTIPLIER:</span>
-                    <span className="text-noc-cyan font-semibold">{selectedEvent.intensity.toFixed(1)}x Surge</span>
+                    <span className="text-slate-500 text-[11px] block">Intensity multiplier</span>
+                    <span className="text-blue-600 font-semibold font-mono tabular-nums">
+                      {selectedEvent.intensity.toFixed(1)}x Surge
+                    </span>
                   </div>
                 </div>
 
                 {/* Source Evidence List */}
                 <div>
-                  <div className="text-xs font-semibold text-slate-300 mb-2 flex items-center justify-between">
+                  <div className="text-xs font-semibold text-slate-900 mb-2.5 flex items-center justify-between">
                     <span>Captured Public Source Records ({sources.length})</span>
-                    <span className="text-[10px] font-mono text-slate-500">GDELT / Crawl4AI</span>
+                    <span className="text-[11px] text-slate-400 font-normal">GDELT · Crawl4AI</span>
                   </div>
 
                   {isLoadingSources ? (
-                    <div className="text-xs text-slate-500 font-mono py-4 text-center">Loading sources...</div>
+                    <div className="text-xs text-slate-500 py-6 text-center">Loading sources...</div>
                   ) : sources.length === 0 ? (
-                    <div className="p-3 bg-noc-bg/60 border border-noc-border rounded text-xs text-slate-400 font-mono">
+                    <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-600">
                       No live external crawl records. Using seeded Palace Grounds demonstration scenario.
                     </div>
                   ) : (
-                    <div className="space-y-2">
+                    <div className="space-y-2.5">
                       {sources.map((src) => (
-                        <div key={src.source_id} className="p-2.5 rounded bg-noc-card border border-noc-border text-xs font-mono">
-                          <div className="flex items-center justify-between text-[10px] text-slate-400">
-                            <span className="text-noc-cyan font-semibold">{src.domain}</span>
+                        <div key={src.source_id} className="p-3.5 rounded-lg bg-slate-50/70 border border-slate-200 text-xs">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-blue-600 font-medium font-mono text-[11px]">{src.domain}</span>
                             <span
-                              className={`px-1.5 py-0.2 rounded border ${
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-medium border ${
                                 src.fetch_status === 'SUCCEEDED'
-                                  ? 'bg-emerald-950/60 border-emerald-700/60 text-emerald-300'
+                                  ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
                                   : src.fetch_status === 'BLOCKED_POLICY'
-                                  ? 'bg-red-950/60 border-red-700/60 text-red-300'
-                                  : 'bg-slate-900 border-slate-700 text-slate-400'
+                                  ? 'bg-red-50 border-red-200 text-red-700'
+                                  : 'bg-slate-100 border-slate-200 text-slate-600'
                               }`}
                             >
                               {src.fetch_status}
                             </span>
                           </div>
-                          <div className="font-medium text-slate-200 mt-1 line-clamp-2">{src.title || src.url}</div>
+                          <div className="font-medium text-slate-900 mt-1.5 line-clamp-2">{src.title || src.url}</div>
                           {(src.evidence_summary || src.snippet) && (
-                            <div className="text-[11px] text-slate-400 mt-1 italic line-clamp-2">
+                            <div className="text-[11px] text-slate-600 mt-1 italic line-clamp-2">
                               "{src.evidence_summary || src.snippet}"
                             </div>
                           )}
                           {(src.extracted_fields?.venue_name || src.extracted_fields?.start_at) && (
-                            <div className="mt-1.5 flex flex-wrap gap-2 text-[10px] text-purple-300">
+                            <div className="mt-2 flex flex-wrap gap-2 text-[11px] text-violet-700">
                               {src.extracted_fields?.venue_name && <span>Venue: {src.extracted_fields.venue_name}</span>}
                               {src.extracted_fields?.start_at && <span>Start: {src.extracted_fields.start_at}</span>}
                             </div>
                           )}
-                          <div className="mt-2 flex items-center justify-between text-[9px] text-slate-500">
-                            <span>Provider: {src.discovery_provider} · Extractor: {src.fetch_provider || 'pending'}</span>
+                          <div className="mt-2.5 pt-2 border-t border-slate-200/70 flex items-center justify-between text-[11px] text-slate-500">
+                            <span>
+                              {src.discovery_provider} · {src.fetch_provider || 'pending'}
+                            </span>
                             <a
                               href={src.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-noc-cyan hover:underline flex items-center gap-1 truncate max-w-[200px]"
+                              className="text-blue-600 hover:underline flex items-center gap-1 truncate max-w-[200px]"
                             >
                               <span className="truncate">{src.url}</span>
-                              <ExternalLink className="w-2.5 h-2.5 flex-shrink-0" />
+                              <ExternalLink className="w-3 h-3 flex-shrink-0" />
                             </a>
                           </div>
                         </div>
@@ -411,27 +424,26 @@ export const EventSense: React.FC<EventSenseProps> = ({
                   )}
                 </div>
 
-                <div className="p-3 bg-noc-bg/60 border border-noc-border rounded text-[10px] font-mono text-slate-400 leading-relaxed">
-                  <span className="text-noc-cyan font-bold">Epistemic Rule:</span> External mentions are attention signals.
-                  Attendance is calibrated strictly against venue capacities or explicit operator assumptions.
+                <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg text-[11px] text-slate-600 leading-relaxed">
+                  <span className="font-semibold text-slate-800">Epistemic rule:</span> External mentions are attention signals. Attendance is calibrated strictly against venue capacities or explicit operator assumptions.
                 </div>
               </>
             ) : (
-              <div className="h-full flex items-center justify-center text-xs text-slate-500 font-mono">
-                Select an event from the left list.
+              <div className="h-full flex items-center justify-center text-xs text-slate-500">
+                Select an event from the list to inspect details.
               </div>
             )}
           </div>
         </div>
 
         {/* Right Column: Geographic Network Impact Preview */}
-        <div className="col-span-3 bg-noc-surface border border-noc-border rounded-lg flex flex-col h-[650px] overflow-hidden">
-          <div className="p-3 border-b border-noc-border flex items-center justify-between bg-noc-card/40">
-            <span className="text-xs font-semibold text-slate-200">Cell Impact Preview</span>
+        <div className="lg:col-span-3 bg-white border border-slate-200 rounded-xl shadow-card flex flex-col h-[560px] lg:h-[calc(100vh-14.5rem)] min-h-[540px] overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-slate-900">Cell Impact</h3>
             <button
               onClick={handleMapImpact}
               disabled={isMappingImpact || !selectedEvent}
-              className="px-2.5 py-1 bg-noc-cyan/20 hover:bg-noc-cyan/30 border border-noc-cyan/50 text-[11px] font-mono font-medium text-noc-cyan rounded transition disabled:opacity-40"
+              className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg shadow-sm transition-colors disabled:opacity-40"
             >
               {isMappingImpact ? 'Mapping...' : 'Map to Twin'}
             </button>
@@ -440,44 +452,53 @@ export const EventSense: React.FC<EventSenseProps> = ({
           <div className="flex-1 overflow-y-auto p-4 space-y-3">
             {impactResult ? (
               <>
-                <div className="p-2.5 bg-noc-card rounded border border-noc-border text-xs font-mono">
-                  <div className="text-slate-400 text-[10px]">TOTAL UPLIFT:</div>
-                  <div className="text-xl font-bold text-noc-cyan mt-0.5">
-                    +{impactResult.total_estimated_uplift_mbps.toFixed(0)} Mbps
+                <div className="p-3.5 bg-blue-50/60 rounded-lg border border-blue-200/70">
+                  <div className="text-[11px] font-medium text-blue-700">Total estimated uplift</div>
+                  <div className="text-xl font-semibold text-slate-900 font-mono tabular-nums mt-0.5">
+                    +{impactResult.total_estimated_uplift_mbps.toFixed(0)}{' '}
+                    <span className="text-xs font-normal text-slate-600">Mbps</span>
                   </div>
-                  <div className="text-[10px] text-slate-400 mt-1">
-                    Radius: {impactResult.influence_radius_km} km | Scenario: {impactResult.attendance_scenario}
+                  <div className="text-[11px] text-slate-600 mt-1">
+                    Radius: {impactResult.influence_radius_km} km · {impactResult.attendance_scenario}
                   </div>
                 </div>
 
-                <div className="text-xs font-semibold text-slate-300">
+                <div className="text-xs font-semibold text-slate-900">
                   Affected Cells ({impactResult.affected_cells.length})
                 </div>
 
-                <div className="space-y-1.5 max-h-[420px] overflow-y-auto">
+                <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg overflow-hidden">
                   {impactResult.affected_cells.map((ac) => (
                     <div
                       key={ac.cell_id}
-                      className="p-2 bg-noc-card/70 border border-noc-border rounded text-xs font-mono flex items-center justify-between"
+                      className="p-2.5 bg-white hover:bg-slate-50 text-xs flex items-center justify-between"
                     >
                       <div>
-                        <div className="font-semibold text-slate-200">{ac.cell_id}</div>
-                        <div className="text-[10px] text-slate-400">{ac.distance_km.toFixed(2)} km away</div>
+                        <div className="font-mono font-semibold text-slate-900">{ac.cell_id}</div>
+                        <div className="text-[11px] text-slate-500 font-mono tabular-nums">
+                          {ac.distance_km.toFixed(2)} km away
+                        </div>
                       </div>
                       <div className="text-right">
-                        <span className="text-purple-300 font-bold">
+                        <span className="text-blue-600 font-mono font-semibold tabular-nums">
                           +{ac.estimated_additional_demand_mbps.toFixed(0)} Mbps
                         </span>
-                        <div className="text-[9px] text-slate-500">Weight: {ac.impact_weight.toFixed(2)}</div>
+                        <div className="text-[11px] text-slate-400 font-mono tabular-nums">
+                          Weight {ac.impact_weight.toFixed(2)}
+                        </div>
                       </div>
                     </div>
                   ))}
                 </div>
               </>
             ) : (
-              <div className="h-full flex flex-col items-center justify-center text-center p-4 text-slate-500 font-mono text-xs">
-                <Compass className="w-8 h-8 text-slate-600 mb-2" />
-                <span>Confirm event and click "Map to Twin" to calculate cell impact.</span>
+              <div className="h-full flex flex-col items-center justify-center text-center p-4 text-slate-500 text-xs">
+                <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center mb-3 text-slate-400">
+                  <Compass className="w-5 h-5" />
+                </div>
+                <p className="max-w-[200px] leading-relaxed">
+                  Confirm the event and click <span className="font-medium text-slate-700">Map to Twin</span> to calculate cell impact.
+                </p>
               </div>
             )}
           </div>
